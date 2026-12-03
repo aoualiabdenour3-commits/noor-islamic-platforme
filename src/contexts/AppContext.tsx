@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { demonstrationTimes, prayers } from "../data/content";
+import { prayers } from "../data/content";
+import { getLocalDate, getSavedPrayerLocation } from "../services/prayer";
 import { fetchChapterAudio, fetchChapters } from "../services/quran";
 import { readStorage, writeStorage } from "../services/storage";
 import type { Chapter, PlayerTrack, VerseBookmark } from "../types";
@@ -96,7 +97,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const togglePrayer = useCallback((prayer: string) => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getLocalDate(new Date(), getSavedPrayerLocation().timezone);
     setPrayerMarks((current) => {
       const currentDay = current[today] ?? [];
       return {
@@ -210,11 +211,9 @@ export function useApp() {
 }
 
 export function getTodayPrayerMarks(marks: PrayerMarks): string[] {
-  return marks[new Date().toISOString().slice(0, 10)] ?? [];
+  return marks[getLocalDate(new Date(), getSavedPrayerLocation().timezone)] ?? [];
 }
 
 export function getPrayerProgress(marks: PrayerMarks): number {
   return Math.round((getTodayPrayerMarks(marks).length / prayers.length) * 100);
 }
-
-export { demonstrationTimes };

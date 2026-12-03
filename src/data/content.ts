@@ -145,10 +145,3 @@ export const knowledge = [
 ];
 
 export const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
-export const demonstrationTimes: Record<(typeof prayers)[number], string> = {
-  Fajr: "05:18",
-  Dhuhr: "12:24",
-  Asr: "15:41",
-  Maghrib: "18:12",
-  Isha: "19:42",
-};

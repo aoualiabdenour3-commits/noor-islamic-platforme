@@ -3,11 +3,13 @@ import { ArrowDownRight, ArrowRight, BookOpen, Check, ChevronRight, Clock3, Head
 import { Link } from "react-router-dom";
 import { duas, prayers, stories } from "../data/content";
 import { getTodayPrayerMarks, useApp } from "../contexts/AppContext";
+import { getSavedPrayerLocation } from "../services/prayer";
 import { fetchChapterVerses } from "../services/quran";
 import type { Verse } from "../types";
 
 export default function HomePage() {
   const { displayName, progress, chapters, prayerMarks } = useApp();
+  const prayerLocation = getSavedPrayerLocation();
   const [dailyVerse, setDailyVerse] = useState<Verse | null>(null);
   const [verseError, setVerseError] = useState(false);
   const story = stories[2];
@@ -84,11 +86,11 @@ export default function HomePage() {
           <span className="card-action">تابع القراءة <ArrowRight size={15} /></span>
         </Link>
         <Link to="/prayer" className="feature-card prayer-preview">
-          <div className="card-topline"><div className="card-icon card-icon--gold"><MoonStar size={19} /></div><span className="demo-pill">أوقات تجريبية</span></div>
+          <div className="card-topline"><div className="card-icon card-icon--gold"><MoonStar size={19} /></div><span className="demo-pill">مواقيت حسب الموقع</span></div>
           <span className="eyebrow">صلواتك</span>
           <h3>{completedPrayers} من 5 اليوم</h3>
           <div className="prayer-mini-row">{prayers.map((name) => <span key={name}>{{ Fajr: "ف", Dhuhr: "ظ", Asr: "ع", Maghrib: "م", Isha: "ع" }[name]}</span>)}</div>
-          <p>جدول تجريبي · غير محدد لموقعك</p>
+          <p>AlAdhan · {prayerLocation.name}</p>
         </Link>
         <Link to="/recitations" className="feature-card recitation-card">
           <div className="card-icon card-icon--cream"><Headphones size={19} /></div>
