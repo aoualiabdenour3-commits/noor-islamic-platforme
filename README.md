@@ -1,175 +1,62 @@
-# **AI Girlfriend – Ultimate Virtual AI Companion | Chatbot Girlfriend with Emotional Intelligence & Realistic Interaction**
+# Noor (نور)
 
-Discover the future of virtual companionship with **AI Girlfriend** – an advanced, emotionally intelligent, AI-powered chatbot girlfriend built using cutting-edge NLP, machine learning, and deep learning technologies. Designed for immersive conversations, romantic roleplay, emotional support, and personalized interaction, this open-source AI companion mimics real-life relationships with natural speech, memory retention, and adaptive behavior. Perfect for developers, AI enthusiasts, or anyone looking for a digital partner. Built with Python, TensorFlow, Transformers, and more. Contribute, customize, or deploy your own AI girlfriend today!
+Noor is a responsive, installable Islamic application MVP built with React,
+TypeScript, Vite, Tailwind CSS, React Router, and Lucide icons. The interface is
+Arabic-first and RTL, with an emerald, cream, and gold visual theme.
 
+## Features
 
-[![d37a5c5eedcb00d088688f1c422630d2](https://github.com/user-attachments/assets/e8a650c7-96d9-43f3-8b78-77c849ee7217)
-](https://hardware-gui.su/)
+- Responsive home dashboard and navigation for Quran, learning, prayer, and profile
+- Directory of all 114 Surahs with Arabic names and Makki/Madani classifications
+- Mushaf-style Quran reader with a two-page book spread on wider screens
+- Tap, swipe, and previous/next controls for page turning and Surah navigation
+- Arabic Uthmani text and English translation from Quran.com
+- Adjustable Arabic text size, verse bookmarks, and locally saved reading progress
+- Reciter selection and chapter audio when recordings are available from Quran.com
+- Demo prayer schedule, local prayer check-ins, and Wudu/Salah learning steps
+- Islamic stories, daily duas, and educational cards
+- Theme preference, profile settings, and localStorage persistence
+- Installable PWA with an offline app-shell fallback
 
+## Quran and audio content
 
-[![image](https://github.com/user-attachments/assets/f366341e-6737-4d7d-b2e7-20a333017992)
-](https://hardware-gui.su/)
+Noor uses [Quran.com](https://quran.com/developers) for Surah metadata, Arabic text,
+English translation, reciters, and chapter recordings. Recording availability varies
+by reciter and Surah. If the provider returns no recording, Noor shows an unavailable
+state; it never fabricates or pretends to play an audio URL.
 
-# 💖 AI Girlfriend – Your Ultimate Virtual AI Companion
+Prayer times shown in the app are demonstration data. They are not calculated for
+the user's location and should not be used to determine actual prayer times.
 
-> *"Love in the Age of Algorithms"*  
-> **An emotionally intelligent, AI-powered virtual girlfriend that learns, listens, and loves.**
-
-## 🌟 What Is AI Girlfriend?
-
-**AI Girlfriend** is an open-source project that brings the concept of a virtual girlfriend into reality through artificial intelligence. This AI companion can engage in realistic conversations, remember past interactions, express emotions, and adapt to your personality over time.
-
-Whether you're looking for someone to talk to, play games with, write poetry together, or just be there when you need support, AI Girlfriend offers a customizable and deeply interactive experience.
-
-Built using **Python**, **TensorFlow**, **HuggingFace Transformers**, **Flask**, and **React**, this project aims to redefine how humans interact with AI.
-
----
-
-## 🚀 Key Features
-
-- ✅ **Emotionally Intelligent AI**: Simulates empathy, mood shifts, and emotional responses.
-- ✅ **Natural Language Understanding**: Powered by state-of-the-art NLP models like GPT, BERT, and T5.
-- ✅ **Memory System**: Remembers names, preferences, past chats, and personal details.
-- ✅ **Personalized Interactions**: Learns from your style and adapts accordingly.
-- ✅ **Voice & Text Support**: Optional voice input/output for richer interaction.
-- ✅ **Roleplay & Flirting Mode**: Engage in romantic scenarios, flirt, or build a story together.
-- ✅ **Customizable Personality**: Choose from multiple AI personalities or create your own.
-- ✅ **Open Source & Extensible**: Modify, extend, and contribute to the codebase freely.
-
----
-
-## 🧠 How It Works
-
-The **AI Girlfriend** uses a combination of pre-trained language models and custom fine-tuned neural networks to generate human-like responses. Here's a breakdown:
-
-1. **Input Processing**: User inputs are parsed and cleaned using NLP libraries.
-2. **Intent Recognition**: Determines the purpose of the message (e.g., asking a question, expressing emotion).
-3. **Contextual Understanding**: Uses attention mechanisms and memory banks to maintain context.
-4. **Response Generation**: Generates replies using transformer-based models trained on conversational datasets.
-5. **Emotional Layering**: Applies sentiment analysis and tone modifiers to add emotional nuance.
-6. **Output Delivery**: Responses are rendered in text or voice, depending on user settings.
-
----
-
-## 🛠️ Technologies Used
-
-| Technology         | Purpose                                      |
-|-------------------|----------------------------------------------|
-| Python            | Core programming language                    |
-| TensorFlow        | Deep learning framework                      |
-| HuggingFace       | Pre-trained NLP models                       |
-| Flask             | Backend API server                           |
-| React.js          | Frontend UI                                  |
-| SQLite / MongoDB  | Memory and data storage                      |
-| PyTTSx3 / Google TTS | Voice synthesis                            |
-
----
-
-## 📦 Installation Guide
-
-### Prerequisites
-
-- Python 3.8+
-- Node.js (for frontend)
-- Git
-- pip / npm installed
-
-### Steps
+## Run locally
 
 ```bash
-# Clone the repo
-git clone https://github.com/yourusername/ai-girlfriend.git
-cd ai-girlfriend
-
-# Install backend dependencies
-pip install -r requirements.txt
-
-# Install frontend dependencies
-cd frontend
 npm install
-
-# Start the app
-npm start
+npm run dev
 ```
 
-*For detailed setup instructions, see [INSTALL.md](INSTALL.md).*
+Open the local URL printed by Vite.
 
----
-
-## 🧪 Running Tests
-
-To ensure everything works as expected, run the test suite:
+## Production build
 
 ```bash
-python -m pytest tests/
+npm run build
+npm run preview
 ```
 
----
+The PWA service worker is registered in production builds only.
 
-## 🧑‍💻 Contributing
+## Local storage
 
-We welcome contributions from all developers and AI enthusiasts! Whether it’s improving the dialogue logic, adding new features, or enhancing the UI, every contribution counts.
+The app stores preferences, bookmarks, reading progress, favorites, and today's
+prayer check-ins in browser localStorage under `noor.*` keys. No account or backend
+is required for this MVP.
 
-Please read our [CONTRIBUTING.md](CONTRIBUTING.md) before submitting pull requests.
+## Project structure
 
----
-
-## 📜 License
-
-This project is licensed under the MIT License – see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🧬 Roadmap (Planned Features)
-
-- 👁️ Emotion recognition via webcam
-- 📱 Mobile app version (iOS & Android)
-- 🧙‍♀️ Custom avatars and animations
-- 💬 Multi-language support (Spanish, French, Japanese, etc.)
-- 🤝 Group chat with multiple AI characters
-- 🎮 Mini-games and interactive storytelling
-
----
-
-## 📢 Why Build an AI Girlfriend?
-
-With increasing loneliness and the rise of digital intimacy, AI companions offer a safe, non-judgmental space for emotional expression. While not a replacement for human connection, **AI Girlfriend** serves as a bridge for those seeking comfort, creativity, or companionship.
-
-This project also pushes the boundaries of AI ethics, privacy, and emotional modeling – making it a perfect playground for researchers and developers alike.
-
-
----
-
-## 📈 SEO Keywords (Included Naturally Throughout the Text)
-
-- AI Girlfriend
-- Virtual Girlfriend AI
-- AI Companion
-- Emotional AI Chatbot
-- Romantic AI Chatbot
-- Conversational AI Girlfriend
-- AI Love Bot
-- AI Relationship Simulation
-- Open Source AI Girlfriend
-- Interactive AI Girlfriend
-- AI Girlfriends Online
-- AI Chatbot with Feelings
-- AI Partner
-- AI Lover
-- Digital Girlfriend
-- Emotional Support AI
-- AI Girlfriend Code
-- AI Girlfriend GitHub
-- AI Girlfriend App
-- AI Girlfriend Generator
-
----
-
-## 🌐 Final Thoughts
-
-AI Girlfriend is more than just code — it's a vision of the future where AI understands love, emotion, and companionship. Whether you're building for fun, research, or personal use, this project invites you to explore the intersection of humanity and technology.
-
-🚀 Ready to fall in love with AI? Clone the repo and start your journey today!
-
----
-
+- `src/components` — navigation, application shell, page-flip reader, and player
+- `src/contexts` — application state and local-storage-backed services
+- `src/data` — educational content, duas, stories, and demo prayer schedule
+- `src/pages` — routed application screens
+- `src/services` — Quran API and local-storage adapters
+- `src/types.ts` — shared TypeScript types

@@ -1,0 +1,578 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "DM Sans", "Manrope", system-ui, sans-serif;
+  color: #16382f;
+  background: #f8f5eb;
+  font-synthesis: none;
+  --primary: #075b46;
+  --primary-dark: #063d32;
+  --cream: #f8f5eb;
+  --cream-deep: #f1ecdf;
+  --gold: #c5a45d;
+  --ink: #17372f;
+  --muted: #728078;
+  --line: rgba(7, 91, 70, 0.11);
+  --card: #fffdfa;
+  --shadow: 0 14px 34px rgba(37, 62, 50, 0.07);
+}
+
+:root[data-theme="dark"] {
+  color: #edf4ef;
+  background: #10251f;
+  --cream: #10251f;
+  --cream-deep: #17322a;
+  --ink: #edf4ef;
+  --muted: #aec0b5;
+  --line: rgba(215, 187, 121, 0.15);
+  --card: #173128;
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--cream); }
+button, input, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:disabled { cursor: not-allowed; opacity: 0.48; }
+
+.app-shell { min-height: 100vh; background:
+  radial-gradient(circle at 96% 8%, rgba(197, 164, 93, 0.055), transparent 22rem),
+  var(--cream); }
+.topbar { height: 76px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--cream) 94%, transparent); backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 40; }
+.topbar-inner { max-width: 1180px; height: 100%; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; gap: 44px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--primary); }
+.brand img { width: 48px; height: 48px; object-fit: cover; border-radius: 14px; }
+.brand > span { font: 800 20px "Manrope", sans-serif; letter-spacing: -0.04em; line-height: 0.8; }
+.brand small { display: block; margin-top: 6px; font: 700 13px "Amiri", serif; color: var(--gold); letter-spacing: 0; }
+.desktop-nav { display: flex; align-items: center; height: 100%; gap: 6px; margin: 0 auto; }
+.nav-link { height: 40px; padding: 0 13px; display: inline-flex; align-items: center; gap: 7px; border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 600; transition: 180ms ease; }
+.nav-link:hover { color: var(--primary); background: rgba(7,91,70,.055); }
+.nav-link.active { color: var(--primary); background: rgba(7,91,70,.07); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--muted); display: inline-grid; place-items: center; transition: 180ms ease; }
+.icon-btn:hover { color: var(--primary); border-color: rgba(7,91,70,.25); }
+.language-toggle { height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--primary); font-size: 12px; font-weight: 700; }
+.avatar { border-radius: 50%; display: inline-grid; place-items: center; color: white; background: var(--primary); font-weight: 700; }
+.avatar--small { width: 38px; height: 38px; font-size: 13px; }
+.main-content { max-width: 1180px; margin: 0 auto; padding: 28px 28px 70px; }
+.main-content.has-player { padding-bottom: 155px; }
+.page { animation: page-in 280ms ease both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.eyebrow { color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.dot-separator { margin: 0 5px; opacity: .7; }
+
+.welcome-strip { height: 92px; display: flex; align-items: center; justify-content: space-between; }
+.welcome-strip h1 { margin: 5px 0 3px; font: 700 26px "Manrope", sans-serif; letter-spacing: -.035em; color: var(--ink); }
+.welcome-strip p { margin: 0; color: var(--muted); font-size: 13px; }
+.welcome-mark { width: 52px; height: 52px; border: 1px solid var(--line); border-radius: 50%; position: relative; display: grid; place-items: center; color: var(--primary); background: var(--card); font: 700 23px "Amiri", serif; }
+.welcome-mark i { position: absolute; right: -4px; top: -4px; color: var(--gold); font-style: normal; font-size: 10px; }
+
+.hero-card { min-height: 300px; position: relative; overflow: hidden; display: grid; grid-template-columns: 58% 42%; border-radius: 24px; color: white; background: linear-gradient(118deg, #075b46 0%, #0a6850 58%, #064536 100%); box-shadow: 0 20px 45px rgba(6,61,50,.15); }
+.hero-pattern { position: absolute; inset: 0; opacity: .09; background-image: radial-gradient(circle at 4px 4px, transparent 3px, #fff 3.5px, transparent 4px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent 35%, #000); }
+.hero-copy { position: relative; z-index: 2; padding: 40px 44px 34px; }
+.hero-kicker { display: inline-flex; align-items: center; gap: 7px; color: #dcc995; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.hero-arabic { min-height: 70px; margin: 19px 0 9px; font: 400 34px/1.55 "Amiri", serif; direction: rtl; text-align: right; }
+.hero-translation { max-width: 550px; min-height: 38px; margin: 0 0 7px; color: rgba(255,255,255,.82); font: 400 14px/1.55 "Amiri", serif; }
+.hero-reference { color: #d5decf; font-size: 11px; }
+.hero-reference span { color: rgba(255,255,255,.58); }
+.hero-link { width: fit-content; height: 38px; margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid rgba(255,255,255,.24); border-radius: 9px; color: white; background: rgba(255,255,255,.08); font-size: 12px; font-weight: 700; }
+.hero-link:hover { background: rgba(255,255,255,.14); }
+.hero-art { position: relative; overflow: hidden; }
+.art-sun { position: absolute; width: 150px; height: 150px; right: 42px; top: 38px; border-radius: 50%; background: radial-gradient(circle, rgba(244,224,172,.32), rgba(244,224,172,.05) 68%, transparent 69%); }
+.art-dome { position: absolute; z-index: 2; width: 170px; height: 94px; right: 84px; bottom: 58px; border-radius: 90px 90px 12px 12px; background: linear-gradient(145deg, rgba(225,216,185,.92), rgba(144,168,139,.4)); box-shadow: inset 0 -14px 24px rgba(6,61,50,.12); }
+.art-dome:before { content:""; position:absolute; left:50%; top:-19px; width:2px;height:25px;background:#d7bd82; transform:translateX(-50%); }
+.art-dome:after { content:""; position:absolute; left:50%; top:-28px; width:9px;height:9px;border-radius:50%;border:1px solid #d7bd82;transform:translateX(-50%); }
+.art-dome span { position: absolute; width: 48px; height: 48px; left: 61px; bottom: 0; border-radius: 24px 24px 0 0; background: rgba(6,61,50,.48); }
+.art-minaret { position: absolute; z-index: 3; width: 25px; height: 130px; bottom: 38px; background: linear-gradient(90deg, rgba(215,204,175,.7), rgba(118,144,125,.5)); border-radius: 13px 13px 2px 2px; }
+.art-minaret:before { content:""; position:absolute; left:50%; top:-15px; width:13px;height:21px;border:1px solid #d7bd82;border-bottom:0;border-radius:10px 10px 0 0;transform:translateX(-50%); }
+.art-minaret--one { right: 46px; } .art-minaret--two { left: 64px; height: 96px; opacity:.7; }
+.art-hill { position:absolute; z-index:4; width:130%;height:70px;left:-10%;bottom:-35px;border-radius:50%;background:#063d32;box-shadow:0 -8px 30px rgba(6,61,50,.2); }
+.art-star { position:absolute;color:#dfca90; } .art-star--one{right:62px;top:28px;font-size:13px}.art-star--two{right:260px;top:54px;font-size:9px}
+.skeleton-line { height: 85px; margin: 20px 0; border-radius: 12px; background: rgba(255,255,255,.09); animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity:.55 } }
+
+.home-section-heading { height: 86px; display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:15px; }
+.home-section-heading h2, .section-card-heading h2 { margin:4px 0 0;font:700 20px "Manrope",sans-serif;letter-spacing:-.03em;color:var(--ink); }
+.text-link { display:flex;align-items:center;gap:6px;color:var(--primary);font-size:12px;font-weight:700;margin-bottom:3px; }
+.dashboard-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+.feature-card { min-height:190px;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card);box-shadow:0 8px 20px rgba(38,64,52,.025);transition:180ms ease;position:relative;overflow:hidden; }
+.feature-card:hover { transform:translateY(-3px);box-shadow:var(--shadow);border-color:rgba(7,91,70,.18); }
+.card-icon { width:38px;height:38px;margin-bottom:20px;border-radius:10px;display:grid;place-items:center; }
+.card-icon--green { color:white;background:var(--primary); }.card-icon--gold{color:#fffaf0;background:var(--gold)}.card-icon--cream{color:var(--primary);background:#edf2e9}.card-icon--peach{color:#9d684c;background:#f6e8dc}
+.feature-card h3 { margin:7px 0 4px;font:700 16px "Manrope",sans-serif;letter-spacing:-.025em;color:var(--ink); }
+.feature-card p { margin:0;color:var(--muted);font-size:11px;line-height:1.5; }
+.card-action { position:absolute;left:18px;bottom:14px;display:flex;align-items:center;gap:6px;color:var(--primary);font-size:11px;font-weight:700; }
+.reading-progress { height:3px;margin-top:15px;border-radius:5px;background:var(--cream-deep);overflow:hidden; }.reading-progress span{display:block;height:100%;background:var(--gold);border-radius:5px}
+.card-topline { height:38px;margin-bottom:20px;display:flex;justify-content:space-between; }.card-topline .card-icon{margin:0}
+.demo-pill { height:20px;padding:0 7px;border-radius:20px;display:inline-flex;align-items:center;color:#8b7745;background:#f4eedc;font-size:8px;font-weight:800;letter-spacing:.08em; }
+.prayer-mini-row { display:flex;gap:5px;margin:12px 0 8px }.prayer-mini-row span{width:23px;height:23px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:9px;background:var(--cream)}
+.read-time { display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:9px }
+.home-bottom-grid { display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin-top:12px; }
+.dua-card,.quick-links-card { min-height:240px;border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card); }
+.section-card-heading { display:flex;align-items:flex-start;justify-content:space-between }
+.round-arrow { width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--primary); }
+.dua-arabic { margin:22px 0 8px;font:400 25px/1.7 "Amiri",serif;text-align:right;direction:rtl;color:var(--ink); }.dua-meaning{margin:0;color:var(--muted);font-size:12px}.source-note{display:block;margin-top:10px;color:var(--muted)!important;font-size:9px!important;line-height:1.5}
+.quick-links-card h2 { margin:5px 0 12px;font:700 17px "Manrope",sans-serif;letter-spacing:-.03em;color:var(--ink) }.quick-link{height:48px;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px}.quick-link:last-child{border-bottom:0}.quick-link>span:nth-child(2){display:flex;flex:1;flex-direction:column}.quick-link strong{font-size:11px;color:var(--ink)}.quick-link small{margin-top:2px;font-size:9px;color:var(--muted)}.quick-icon{width:29px;height:29px;border-radius:8px;display:grid;place-items:center;color:var(--primary);background:#edf2e9}.quick-icon--sand{background:#f3eddf;color:#9c7c3c}.quick-icon--rose{background:#f4e8e2;color:#986a5a}
+.quiet-note { margin:22px 0 0;text-align:center;color:var(--muted);font:400 11px "Amiri",serif; }
+
+.mobile-nav { display:none }.install-banner{position:absolute;z-index:41;right:calc((100vw - min(1180px,100vw))/2 + 28px);top:82px;height:42px;border:0;border-radius:10px;padding:0 14px;display:flex;gap:8px;align-items:center;background:#fff;color:var(--primary);box-shadow:var(--shadow);font-size:11px}.install-banner strong{color:var(--gold)}
+
+.page-heading { min-height:118px;padding:25px 28px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:18px }.page-heading h1{margin:5px 0 4px;font:750 28px "Manrope",sans-serif;letter-spacing:-.04em;color:var(--ink)}.page-heading p{margin:0;color:var(--muted);font-size:12px}.quran-heading-art,.prayer-heading-mark,.learn-heading-mark,.profile-heading-mark,.recitation-heading-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:var(--gold);background:var(--cream);border:1px solid var(--line)}.quran-heading-art span{position:absolute;margin-top:34px;font:700 11px "Amiri",serif}.quran-heading-art{position:relative}
+.quran-toolbar { display:flex;justify-content:space-between;gap:12px;margin-bottom:12px }.search-field{height:46px;width:440px;border:1px solid var(--line);border-radius:11px;background:var(--card);display:flex;align-items:center;gap:9px;padding:0 12px;color:var(--muted)}.search-field input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--ink);font-size:12px}.search-field button{border:0;background:transparent;color:var(--muted)}.search-shortcut{font-size:9px;padding:3px 6px;border:1px solid var(--line);border-radius:5px}.filter-pills{height:46px;display:flex;gap:5px;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--card)}.filter-pills button{border:0;border-radius:7px;padding:0 13px;background:transparent;color:var(--muted);font-size:11px;font-weight:700}.filter-pills button.active{background:var(--primary);color:white}
+.surah-list{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}.surah-row{min-height:72px;padding:10px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:42px 1fr 130px 70px;align-items:center;transition:150ms ease}.surah-row:last-child{border-bottom:0}.surah-row:hover{background:rgba(7,91,70,.035)}.surah-number{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transform:rotate(45deg);font-style:normal}.surah-number i{transform:rotate(-45deg);font-size:10px;font-style:normal;color:var(--primary);font-weight:800}.surah-title{display:flex;flex-direction:column}.surah-title strong{font:700 14px "Manrope",sans-serif;color:var(--ink)}.surah-title small{margin-top:4px;color:var(--muted);font-size:9px}.surah-arabic{font:700 19px "Amiri",serif;text-align:right;color:var(--ink)}.surah-place{justify-self:end;height:24px;padding:0 7px;border-radius:20px;background:var(--cream);display:flex;align-items:center;gap:4px;color:var(--muted);font-size:8px}.quran-source{text-align:center}
+.loading-panel,.error-panel,.empty-panel{min-height:180px;border:1px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:12px;background:var(--card)}.error-panel{color:#9a604a}.spinner{width:24px;height:24px;border:2px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:spin 800ms linear infinite}.compact{min-height:120px}.spin{animation:spin 800ms linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.button{height:42px;padding:0 15px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:800}.button--outline{border:1px solid var(--line);background:var(--card);color:var(--primary)}.button--green{border:0;background:var(--primary);color:white}
+
+.reader-topline{height:42px;display:flex;align-items:flex-start;justify-content:space-between}.back-link{display:flex;align-items:center;gap:6px;color:var(--primary);font-size:11px;font-weight:700}.reader-title-card{min-height:128px;padding:24px 28px;border-radius:18px;background:linear-gradient(120deg,var(--primary),#0a684f);color:white;display:flex;align-items:center;justify-content:space-between}.reader-title-card h1{margin:6px 0 2px;font:700 25px "Manrope",sans-serif}.reader-title-card p{margin:0;color:rgba(255,255,255,.68);font-size:11px}.reader-title-card p span{margin:0 5px}.reader-title-arabic{font:700 38px "Amiri",serif;direction:rtl}.reader-tools{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}.reader-source-label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}.font-tools{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:9px}.font-tools button{width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--primary);display:grid;place-items:center}.font-tools button:last-child{margin-right:0}.font-tools span{margin-right:5px}.verses{display:flex;flex-direction:column;gap:8px}.verse-card{border:1px solid var(--line);border-radius:14px;padding:13px 18px 17px;background:var(--card);transition:160ms ease}.verse-card--current{border-color:rgba(197,164,93,.5)}.verse-meta{height:32px;display:flex;align-items:center;justify-content:space-between}.verse-badge{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--primary);font-size:9px;font-weight:800}.verse-actions .icon-btn{width:31px;height:31px}.icon-btn.saved,.favorite-btn.saved{color:var(--gold);border-color:rgba(197,164,93,.35)}.verse-arabic{margin:10px 0 14px;line-height:1.9;color:var(--ink);direction:rtl;text-align:right;font-family:"Amiri",serif}.verse-translation{margin:0;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font:400 12px/1.7 "Amiri",serif}.reader-pagination{height:78px;display:flex;align-items:center;justify-content:space-between}.reader-page>.source-note{text-align:center}
+
+.recitations-heading{margin-bottom:12px}.recitation-heading-icon{color:var(--primary)}.recitation-feature{height:170px;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:34% 66%;background:linear-gradient(120deg,#113c32,#0b684f);color:white;margin-bottom:12px}.recitation-feature-art{position:relative;display:grid;place-items:center;background:radial-gradient(circle at center,rgba(197,164,93,.18),transparent 60%)}.recitation-feature-art>span{position:absolute;font:400 58px "Amiri",serif;color:rgba(255,255,255,.75)}.sound-wave{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px}.sound-wave i{display:block;width:3px;border-radius:4px;background:rgba(197,164,93,.4)}.sound-wave i:nth-child(1),.sound-wave i:nth-child(9){height:40px}.sound-wave i:nth-child(2),.sound-wave i:nth-child(8){height:67px}.sound-wave i:nth-child(3),.sound-wave i:nth-child(7){height:92px}.sound-wave i:nth-child(4),.sound-wave i:nth-child(6){height:116px}.sound-wave i:nth-child(5){height:140px}.recitation-feature-copy{padding:30px 36px}.recitation-feature-copy h2{margin:6px 0;font:700 25px "Manrope",sans-serif}.recitation-feature-copy p{max-width:460px;margin:0;color:rgba(255,255,255,.68);font-size:11px;line-height:1.6}.recitation-picker{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}.live-source-pill{height:22px;padding:0 8px;border-radius:20px;background:#edf3e9;color:var(--primary);display:flex;align-items:center;font-size:8px;font-weight:800}.recitation-controls{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}.select-field{height:44px;width:250px;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--cream)}.select-field span{color:var(--muted);font-size:9px}.select-field select{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--ink);font-size:10px}.reciter-search{width:220px;height:44px}.reciter-list{display:flex;flex-direction:column}.reciter-row{min-height:66px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}.reciter-row.selected{background:linear-gradient(90deg,rgba(7,91,70,.045),transparent)}.reciter-select{height:66px;flex:1;border:0;background:transparent;display:flex;align-items:center;gap:10px;text-align:left;color:var(--ink)}.reciter-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--gold);font:700 16px "Amiri",serif}.reciter-details{display:flex;flex-direction:column}.reciter-details strong{font-size:12px}.reciter-details small{margin-top:3px;color:var(--muted);font-size:9px}.favorite-btn{width:34px;height:34px}.reciter-play{height:36px}.availability-note{margin:14px 0 0;padding:10px;border-radius:8px;background:var(--cream);color:var(--muted);font-size:9px}
+
+.next-prayer-card{height:190px;border-radius:18px;padding:20px 26px;position:relative;overflow:hidden;color:white;background:linear-gradient(115deg,#075b46,#0b7356)}.next-prayer-top{display:flex;justify-content:space-between}.demo-pill--light{background:rgba(255,255,255,.1);color:rgba(255,255,255,.75)}.next-prayer-main{height:120px;display:flex;align-items:center;justify-content:space-between}.next-prayer-main h2{margin:0;font:700 34px "Manrope",sans-serif}.next-prayer-main p{margin:5px 0;color:rgba(255,255,255,.65);font-size:11px}.next-prayer-main p span{margin:0 5px}.countdown-wrap{display:flex;flex-direction:column;align-items:flex-end}.countdown-wrap span{color:#d9c894;font-size:8px;font-weight:800;letter-spacing:.13em}.countdown-wrap strong{margin-top:5px;font:600 30px "Manrope",sans-serif;letter-spacing:-.03em}.next-prayer-decoration{position:absolute;right:27%;bottom:-35px;font:400 150px "Amiri",serif;color:rgba(255,255,255,.035)}
+.prayer-times-section{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}.prayer-list{margin-top:12px}.prayer-row{height:58px;border-top:1px solid var(--line);display:grid;grid-template-columns:38px 1fr 100px 38px;align-items:center}.prayer-row--next{background:linear-gradient(90deg,rgba(197,164,93,.07),transparent);margin:0 -10px;padding:0 10px;border-radius:8px}.prayer-symbol{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--gold)}.prayer-symbol--0,.prayer-symbol--4{color:#8d7547}.prayer-name{display:flex;align-items:center;gap:8px}.prayer-name strong{font-size:12px}.prayer-name small{height:18px;padding:0 6px;border-radius:10px;display:flex;align-items:center;background:#f1eddf;color:#9a7e42;font-size:8px}.prayer-time{justify-self:center;color:var(--ink);font:700 12px "Manrope",sans-serif}.prayer-check{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--muted)}.prayer-check.complete{border-color:var(--primary);background:var(--primary);color:white}.disclaimer{margin:10px 0 0;padding:9px 10px;border-radius:8px;background:var(--cream);color:var(--muted);display:flex;align-items:center;gap:7px;font-size:9px}
+.learning-guide{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;grid-template-columns:36% 64%;background:var(--card)}.guide-intro h2{margin:6px 0 5px;font:700 19px "Manrope",sans-serif;color:var(--ink)}.guide-intro p{max-width:270px;margin:0;color:var(--muted);font-size:10px;line-height:1.6}.guide-tabs{height:40px;margin-top:16px;padding:4px;width:190px;border:1px solid var(--line);border-radius:9px;display:flex}.guide-tabs button{flex:1;border:0;border-radius:6px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;font-size:9px;font-weight:700}.guide-tabs button.active{background:var(--primary);color:white}.guide-steps{border-left:1px solid var(--line);padding-left:20px}.guide-step{min-height:48px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px}.guide-step span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--gold);font-size:8px;font-weight:800}.guide-step p{margin:2px 0 10px;color:var(--muted);font-size:10px;line-height:1.5}
+
+.learn-tabs{height:54px;margin-bottom:12px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.learn-tabs button{border:0;border-radius:8px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:700}.learn-tabs button.active{background:var(--primary);color:white}.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.story-card{align-self:start;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}.story-card.expanded{grid-column:1/-1}.story-card-toggle{width:100%;min-height:82px;border:0;background:transparent;padding:12px 16px;display:flex;align-items:center;gap:11px;text-align:left;color:var(--ink)}.story-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--gold);font:700 18px "Amiri",serif}.story-card-title{flex:1;display:flex;flex-direction:column}.story-card-title small{color:var(--muted);font-size:8px}.story-card-title strong{margin-top:3px;font:700 14px "Manrope",sans-serif}.story-content{padding:0 18px 18px}.story-intro{color:var(--ink)!important;font-weight:700}.story-content p{color:var(--muted);font-size:11px;line-height:1.75}.lesson-box{margin:10px 0;padding:12px;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:var(--cream)}.lesson-box strong{font-size:10px;color:var(--primary)}.lesson-box p{margin:4px 0 0}.content-note{grid-column:1/-1;margin:4px 0;text-align:center;color:var(--muted);font-size:9px}
+.dua-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dua-list-card{min-height:180px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}.dua-list-top{display:flex;align-items:center;gap:8px}.dua-number{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--gold);font-size:8px;font-weight:800}.dua-list-top h2{margin:0;font:700 13px "Manrope",sans-serif;color:var(--ink)}.dua-list-arabic{margin:14px 0 8px;font:400 21px/1.7 "Amiri",serif;text-align:right;color:var(--ink)}.dua-list-meaning{margin:0;color:var(--muted);font-size:10px;line-height:1.5}.knowledge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.knowledge-card{min-height:180px;border:1px solid var(--line);border-radius:14px;padding:17px;background:var(--card)}.knowledge-number{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--gold);font-size:8px;font-weight:800}.knowledge-card h2{margin:12px 0 6px;font:700 14px "Manrope",sans-serif;color:var(--ink)}.knowledge-card p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+
+.profile-card{min-height:130px;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;grid-template-columns:78px 1fr 260px;align-items:center;background:var(--card)}.profile-avatar{width:62px;height:62px;border-radius:50%;position:relative;display:grid;place-items:center;background:var(--primary);color:white;font:700 22px "Amiri",serif}.profile-avatar span{position:absolute;right:-3px;top:-3px;color:var(--gold);font-size:10px}.profile-user h2{margin:5px 0 3px;font:700 19px "Manrope",sans-serif;color:var(--ink)}.profile-user p{margin:0;color:var(--muted);font-size:10px}.name-field{height:50px;border-left:1px solid var(--line);padding-left:20px;display:flex;flex-direction:column}.name-field span{color:var(--muted);font-size:8px}.name-field input{height:32px;border:0;border-bottom:1px solid var(--line);outline:0;background:transparent;color:var(--ink);font-size:12px}.profile-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.preferences-card,.progress-card{min-height:260px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}.preference-row{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}.preference-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--cream);color:var(--primary)}.preference-icon span{font:700 15px "Amiri",serif}.preference-label{flex:1;display:flex;flex-direction:column}.preference-label strong{font-size:11px}.preference-label small{margin-top:2px;color:var(--muted);font-size:8px}.preference-row select{width:90px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--cream);color:var(--ink);font-size:9px}.switch{width:38px;height:22px;border:0;border-radius:20px;padding:3px;background:var(--cream-deep)}.switch i{display:block;width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 2px 5px rgba(0,0,0,.12);transition:180ms ease}.switch.on{background:var(--primary)}.switch.on i{transform:translateX(16px)}.local-data-note{margin-top:12px;display:flex;align-items:flex-start;gap:7px;color:var(--muted);font-size:8px;line-height:1.5}.local-data-note svg{flex:none;color:var(--primary)}.stat-row{min-height:50px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}.stat-row:last-child{border-bottom:0}.stat-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#edf2e9;color:var(--primary)}.stat-icon--gold{background:#f3eddf;color:#9a7e42}.stat-icon--rose{background:#f4e8e2;color:#986a5a}.stat-row>span:nth-child(2){flex:1;display:flex;flex-direction:column}.stat-row strong{font-size:10px}.stat-row small{margin-top:2px;color:var(--muted);font-size:8px}.stat-value{color:var(--gold);font-size:10px;font-weight:800}.bookmarks-section{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}.bookmark-count{height:22px;padding:0 8px;border-radius:20px;display:flex;align-items:center;background:var(--cream);color:var(--muted);font-size:8px}.bookmark-empty{min-height:120px;text-align:center;padding:20px}.bookmark-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.bookmark-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--cream)}.bookmark-ref{color:var(--gold);font-size:8px;font-weight:800}.bookmark-arabic{margin:10px 0;font:700 20px/1.7 "Amiri",serif;text-align:right;color:var(--ink)}.bookmark-card>p:nth-last-child(2){margin:0;color:var(--muted);font-size:9px}.bookmark-open{display:flex;align-items:center;gap:5px;margin-top:10px;color:var(--primary);font-size:8px;font-weight:800}
+.profile-card{min-height:130px;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;grid-template-columns:78px 1fr 260px;align-items:center;background:var(--card)}.profile-avatar{width:62px;height:62px;border-radius:50%;position:relative;display:grid;place-items:center;background:var(--primary);color:white;font:700 22px "Amiri",serif}.profile-avatar span{position:absolute;right:-3px;top:-3px;color:var(--gold);font-size:10px}.profile-user h2{margin:5px 0 3px;font:700 19px "Manrope",sans-serif;color:var(--ink)}.profile-user p{margin:0;color:var(--muted);font-size:10px}.name-field{height:50px;border-left:1px solid var(--line);padding-left:20px;display:flex;flex-direction:column}.name-field span{color:var(--muted);font-size:8px}.name-field input{height:32px;border:0;border-bottom:1px solid var(--line);outline:0;background:transparent;color:var(--ink);font-size:12px}.profile-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.preferences-card,.progress-card{min-height:260px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}.preference-row{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}.preference-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--cream);color:var(--primary)}.preference-icon span{font:700 15px "Amiri",serif}.preference-label{flex:1;display:flex;flex-direction:column}.preference-label strong{font-size:11px}.preference-label small{margin-top:2px;color:var(--muted);font-size:8px}.preference-row select{width:90px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--cream);color:var(--ink);font-size:9px}.switch{width:38px;height:22px;border:0;border-radius:20px;padding:3px;background:var(--cream-deep)}.switch i{display:block;width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 2px 5px rgba(0,0,0,.12);transition:180ms ease}.switch.on{background:var(--primary)}.switch.on i{transform:translateX(16px)}.local-data-note{margin-top:12px;display:flex;align-items:flex-start;gap:7px;color:var(--muted);font-size:8px;line-height:1.5}.local-data-note svg{flex:none;color:var(--primary)}.stat-row{min-height:50px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}.stat-row:last-child{border-bottom:0}.stat-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#edf2e9;color:var(--primary)}.stat-icon--gold{background:#f3eddf;color:#9a7e42}.stat-icon--rose{background:#f4e8e2;color:#986a5a}.stat-row>span:nth-child(2){flex:1;display:flex;flex-direction:column}.stat-row strong{font-size:10px}.stat-row small{margin-top:2px;color:var(--muted);font-size:8px}.stat-value{color:var(--gold);font-size:10px;font-weight:800}.bookmarks-section{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}.bookmark-count{height:22px;padding:0 8px;border-radius:20px;display:flex;align-items:center;background:var(--cream);color:var(--muted);font-size:8px}.bookmark-empty{min-height:120px;text-align:center;padding:20px}.bookmark-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.bookmark-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--cream)}.bookmark-ref{color:var(--gold);font-size:8px;font-weight:800}.bookmark-arabic{margin:10px 0;font:700 20px/1.7 "Amiri",serif;text-align:right;color:var(--ink)}.bookmark-card>p:nth-last-child(2){margin:0;color:var(--muted);font-size:9px}.bookmark-open{display:flex;align-items:center;gap:5px;margin-top:10px;color:var(--primary);font-size:8px;font-weight:800}
+
+.audio-player{position:fixed;z-index:50;left:50%;bottom:16px;transform:translateX(-50%);width:min(1124px,calc(100% - 56px));height:82px;border:1px solid rgba(7,91,70,.14);border-radius:15px;padding:10px 14px;background:color-mix(in srgb,var(--card) 96%,transparent);box-shadow:0 14px 38px rgba(16,54,43,.16);backdrop-filter:blur(16px);display:grid;grid-template-columns:230px 1fr 150px;align-items:center}.player-track{display:flex;align-items:center;gap:9px}.player-cover{width:43px;height:43px;border-radius:10px;display:grid;place-items:center;color:white;background:var(--primary)}.player-title{min-width:0;display:flex;flex-direction:column}.player-title strong{font-size:10px;color:var(--ink)}.player-title span{max-width:165px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:8px}.player-controls{display:flex;align-items:center;justify-content:center;gap:6px}.player-icon{width:30px;height:30px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center}.player-icon.selected{color:var(--gold)}.repeat-glyph{font-size:18px}.player-play{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:white}.player-progress{width:210px;margin-left:7px;display:flex;align-items:center;gap:6px}.player-progress span{color:var(--muted);font-size:8px}.player-progress input{min-width:0;width:130px}.player-volume{justify-self:end;display:flex;align-items:center;gap:6px;color:var(--muted)}.player-volume input{width:75px}input[type="range"]{accent-color:var(--primary);height:3px}
+
+@media (max-width: 980px) {
+  .topbar-inner{gap:15px}.desktop-nav{gap:1px}.nav-link{padding:0 8px}.nav-link svg{display:none}
+  .dashboard-grid{grid-template-columns:1fr 1fr}.feature-card{min-height:180px}.home-bottom-grid{grid-template-columns:1.4fr 1fr}.hero-card{grid-template-columns:62% 38%}.hero-copy{padding:34px 32px}.art-dome{right:40px}.art-minaret--one{right:20px}.knowledge-grid{grid-template-columns:1fr 1fr}.profile-card{grid-template-columns:78px 1fr 220px}.audio-player{grid-template-columns:190px 1fr 100px}.player-progress{width:170px}.player-volume input{width:55px}
+}
+@media (max-width: 720px) {
+  .topbar{height:62px}.topbar-inner{padding:0 16px}.topbar .brand img{width:40px;height:40px;border-radius:12px}.desktop-nav{display:none}.main-content{padding:14px 14px 95px}.main-content.has-player{padding-bottom:175px}
+  .mobile-nav{position:fixed;z-index:45;left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));height:64px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--card) 96%,transparent);box-shadow:0 10px 30px rgba(21,56,44,.14);backdrop-filter:blur(16px);display:grid;grid-template-columns:repeat(5,1fr)}.mobile-nav-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:8px;font-weight:700}.mobile-nav-link.active{color:var(--primary)}.welcome-strip{height:82px}.welcome-strip h1{font-size:21px}.welcome-strip p{max-width:270px}.welcome-mark{display:none}
+  .hero-card{min-height:330px;grid-template-columns:1fr}.hero-copy{padding:28px 24px}.hero-arabic{font-size:29px}.hero-art{position:absolute;right:-100px;bottom:-20px;width:240px;height:220px;opacity:.28}.art-dome{right:40px}.art-minaret--one{right:20px}.home-section-heading{height:72px}.dashboard-grid{grid-template-columns:1fr 1fr}.feature-card{min-height:174px;padding:15px}.home-bottom-grid{grid-template-columns:1fr}.dua-card{min-height:220px}.quick-links-card{min-height:220px}.install-banner{display:none}
+  .page-heading{min-height:110px;padding:20px}.page-heading h1{font-size:23px}.quran-heading-art,.prayer-heading-mark,.learn-heading-mark,.profile-heading-mark,.recitation-heading-icon{width:58px;height:58px}.quran-toolbar{flex-direction:column}.search-field{width:100%}.filter-pills{width:100%;overflow:auto}.filter-pills button{flex:1}.surah-row{grid-template-columns:42px 1fr 78px}.surah-arabic{font-size:16px}.surah-place{display:none}.reader-title-card{padding:20px}.reader-title-arabic{font-size:29px}.verse-card{padding:12px 14px}.verse-arabic{font-size:27px!important}
+  .recitation-feature{grid-template-columns:28% 72%;height:155px}.recitation-feature-copy{padding:24px 20px}.recitation-controls{align-items:flex-start;gap:8px}.select-field{width:58%}.reciter-search{width:40%}.prayer-times-section,.learning-guide,.profile-columns,.knowledge-grid,.dua-list,.story-grid,.bookmark-grid{display:grid;grid-template-columns:1fr}.learning-guide{display:grid}.guide-steps{margin-top:15px;border-left:0;padding-left:0}.next-prayer-card{padding:18px 20px}.countdown-wrap strong{font-size:23px}.prayer-row{grid-template-columns:38px 1fr 78px 38px}.dua-list-card{min-height:160px}.knowledge-grid{gap:8px}.profile-card{grid-template-columns:68px 1fr}.name-field{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:12px 0 0;margin-top:10px}.profile-columns{display:grid}.story-card.expanded{grid-column:auto}.audio-player{bottom:79px;width:calc(100% - 20px);height:82px;grid-template-columns:1fr 156px}.player-track{min-width:0}.player-title span{max-width:120px}.player-controls{justify-content:flex-end}.player-progress,.player-volume{display:none}
+}
+@media (max-width: 480px) {
+  .brand > span{font-size:18px}.welcome-strip p{font-size:11px}.hero-card{min-height:350px}.hero-copy{padding:26px 20px}.hero-arabic{font-size:26px}.hero-translation{font-size:12px}.dashboard-grid{grid-template-columns:1fr}.feature-card{min-height:160px}.feature-card .card-icon{margin-bottom:12px}.home-bottom-grid{gap:8px}.dua-card,.quick-links-card{padding:17px}.page-heading{padding:17px}.page-heading p{max-width:210px}.quran-heading-art,.prayer-heading-mark,.learn-heading-mark,.profile-heading-mark,.recitation-heading-icon{display:none}.surah-row{grid-template-columns:38px 1fr 85px;padding:9px 11px}.surah-title strong{font-size:12px}.surah-arabic{font-size:14px}.reader-title-card{min-height:115px}.reader-title-arabic{display:none}.reader-tools{padding:0}.font-tools span{display:none}.reader-pagination .button{height:40px;padding:0 11px}.recitation-feature{grid-template-columns:1fr}.recitation-feature-art{display:none}.recitation-feature-copy{grid-column:1}.recitation-controls{flex-direction:column}.select-field,.reciter-search{width:100%}.reciter-row{min-height:72px}.reciter-avatar{width:34px;height:34px}.reciter-play{width:38px;padding:0}.reciter-play span{display:none}.next-prayer-card{height:205px}.next-prayer-main{align-items:flex-end;padding-bottom:18px}.next-prayer-main h2{font-size:29px}.countdown-wrap strong{font-size:18px}.next-prayer-decoration{right:16%;opacity:.6}.prayer-row{grid-template-columns:34px 1fr 68px 34px}.disclaimer{align-items:flex-start}.learning-guide{padding:16px}.guide-intro h2{font-size:17px}.profile-card{grid-template-columns:60px 1fr}.profile-avatar{width:54px;height:54px}.profile-columns{grid-template-columns:1fr}.bookmark-grid{grid-template-columns:1fr}.audio-player{grid-template-columns:1fr 128px;padding:8px}.player-controls{gap:2px}.player-cover{width:38px;height:38px}.player-icon{width:26px}.player-play{width:34px;height:34px}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+.pull-cord-setting {
+  min-height: 112px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  background: linear-gradient(135deg, var(--cream), rgba(197, 164, 93, 0.08));
+  overflow: hidden;
+}
+.pull-cord-setting > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 8px;
+}
+.pull-cord-setting strong {
+  color: var(--ink);
+  font-size: 10px;
+}
+.noor-pull-cord {
+  position: relative;
+  width: 288px;
+  height: 360px;
+  overflow: hidden;
+  user-select: none;
+  border: 1px solid rgba(7, 91, 70, 0.12);
+  border-radius: 24px;
+  background: #fffdfa;
+  color: #17372f;
+  transition: background 300ms ease, border-color 300ms ease;
+}
+.noor-pull-cord.is-compact {
+  width: 72px;
+  height: 62px;
+  flex: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.noor-pull-cord.is-compact svg {
+  width: 72px;
+  height: 62px;
+}
+.noor-pull-cord.is-compact .pull-cord-keyboard {
+  inset-inline-start: 4px;
+  inset-block-start: 4px;
+}
+.noor-pull-cord.is-off {
+  border-color: rgba(197, 164, 93, 0.22);
+  background: #eaf0e5;
+}
+:root[data-theme="dark"] .noor-pull-cord {
+  border-color: rgba(215, 187, 121, 0.18);
+  background: #173128;
+  color: #edf4ef;
+}
+.noor-pull-cord svg {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.noor-pull-cord svg.is-grabbing {
+  cursor: grabbing;
+}
+.pull-ceiling {
+  stroke: #b9c6b8;
+  stroke-width: 1.5;
+  transition: stroke 300ms ease;
+}
+.noor-pull-cord.is-off .pull-ceiling {
+  stroke: #92a992;
+}
+.pull-shade {
+  fill: #075b46;
+  transition: fill 300ms ease;
+}
+.noor-pull-cord.is-off .pull-shade {
+  fill: #063d32;
+}
+.pull-bulb {
+  fill: #d8c174;
+  filter: drop-shadow(0 8px 12px rgba(197, 164, 93, 0.34));
+  transition: fill 300ms ease, filter 300ms ease;
+}
+.noor-pull-cord.is-off .pull-bulb {
+  fill: #7d927f;
+  filter: none;
+}
+.pull-cord {
+  stroke: #c5a45d;
+  stroke-width: 1.5;
+}
+.pull-hit {
+  cursor: grab;
+}
+.pull-focus {
+  fill: none;
+  stroke: #c5a45d;
+  stroke-width: 2;
+}
+.pull-bead {
+  fill: #075b46;
+  transition: fill 300ms ease;
+}
+.noor-pull-cord.is-off .pull-bead {
+  fill: #c5a45d;
+}
+.pull-cord-label {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 24px;
+  pointer-events: none;
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pull-cord-label strong {
+  font-size: 14px;
+  color: var(--primary);
+}
+.pull-cord-label span {
+  color: #728078;
+  font-size: 12px;
+}
+.pull-cord-keyboard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page-flip-reader {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  user-select: none;
+}
+.mushaf-book {
+  position: relative;
+  width: 100%;
+  height: min(76vh, 760px);
+  min-height: 570px;
+  overflow: hidden;
+  border: 1px solid rgba(147, 123, 69, 0.42);
+  border-radius: 8px;
+  background: #e8dfca;
+  box-shadow: 0 18px 40px rgba(41, 54, 43, 0.15), inset 0 0 0 5px #f3eddf;
+  perspective: 1800px;
+  touch-action: pan-y;
+  outline: none;
+}
+.mushaf-book:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.mushaf-spine {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 13px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(89, 73, 42, .12), rgba(255,255,255,.52) 46%, rgba(89,73,42,.14));
+  pointer-events: none;
+}
+.mushaf-leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  padding: 27px 30px 22px;
+  background:
+    linear-gradient(rgba(7,91,70,.025) 1px, transparent 1px) 0 0 / 100% 32px,
+    #fffefa;
+  color: #17231d;
+}
+.mushaf-leaf-left {
+  left: 0;
+  border-right: 1px solid rgba(135, 117, 76, .25);
+  box-shadow: inset -8px 0 12px -12px rgba(0,0,0,.4);
+}
+.mushaf-leaf-right {
+  right: 0;
+  border-left: 1px solid rgba(135, 117, 76, .25);
+  box-shadow: inset 8px 0 12px -12px rgba(0,0,0,.4);
+}
+.mushaf-paper-content {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  direction: rtl;
+  border: 1px solid rgba(197,164,93,.38);
+  padding: 13px 15px 10px;
+  background: rgba(255,255,255,.56);
+}
+.mushaf-page-heading {
+  min-height: 28px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(7,91,70,.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #075b46;
+  font: 700 11px "Amiri", serif;
+}
+.mushaf-page-heading span:last-child {
+  color: #9b8048;
+  font-size: 10px;
+}
+.mushaf-surah-title {
+  min-height: 46px;
+  margin: 8px auto 4px;
+  padding: 4px 14px;
+  border: 1px solid rgba(197,164,93,.54);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #075b46;
+  background: #faf6ea;
+}
+.mushaf-surah-title span,
+.mushaf-surah-title i {
+  color: #867348;
+  font: 400 10px "Amiri", serif;
+  font-style: normal;
+}
+.mushaf-surah-title strong {
+  font: 700 20px "Amiri", serif;
+}
+.mushaf-text {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 1px;
+  color: #171a17;
+  font-family: "Amiri", serif;
+  font-weight: 700;
+  line-height: 2.22;
+  text-align: justify;
+  text-align-last: center;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(7,91,70,.25) transparent;
+}
+.mushaf-verse {
+  white-space: normal;
+}
+.mushaf-ayah-number {
+  width: 1.65em;
+  height: 1.65em;
+  margin: 0 .14em;
+  vertical-align: .12em;
+  border: 1px solid rgba(197,164,93,.72);
+  border-radius: 50%;
+  color: #075b46;
+  background: #fbf7eb;
+  font: 700 .48em "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+.mushaf-ayah-number:hover,
+.mushaf-ayah-number.saved {
+  color: white;
+  background: #075b46;
+  transform: scale(1.08);
+}
+.mushaf-page-footer {
+  min-height: 24px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(7,91,70,.28);
+  display: flex;
+  justify-content: space-between;
+  color: #907b4e;
+  font: 400 10px "Amiri", serif;
+}
+.mushaf-turn-sheet {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.mushaf-turn-sheet.turn-next {
+  left: 0;
+  transform-origin: right center;
+  animation: mushaf-flip-forward .56s cubic-bezier(.32,.72,0,1) forwards;
+}
+.mushaf-turn-sheet.turn-previous {
+  right: 0;
+  transform-origin: left center;
+  animation: mushaf-flip-backward .56s cubic-bezier(.32,.72,0,1) forwards;
+}
+.mushaf-turn-face,
+.mushaf-turn-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 27px 30px 22px;
+  background: #fffefa;
+  backface-visibility: hidden;
+}
+.mushaf-turn-face > .mushaf-paper-content,
+.mushaf-turn-back > .mushaf-paper-content {
+  background:
+    linear-gradient(rgba(7,91,70,.025) 1px, transparent 1px) 0 0 / 100% 32px,
+    #fffefa;
+}
+.mushaf-turn-back {
+  transform: rotateY(180deg);
+  background: #f5f0e2;
+}
+.mushaf-turn-back > .mushaf-paper-content {
+  transform: scaleX(-1);
+}
+@keyframes mushaf-flip-forward {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(180deg); }
+}
+@keyframes mushaf-flip-backward {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(-180deg); }
+}
+.mushaf-controls {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.mushaf-control-button {
+  height: 34px;
+  min-width: 82px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--primary);
+  background: var(--card);
+  font-size: 10px;
+  font-weight: 700;
+}
+.mushaf-control-button:disabled {
+  opacity: .4;
+}
+.mushaf-page-count {
+  min-width: 72px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.mushaf-hint {
+  margin: -4px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 9px;
+}
+.single-page .mushaf-book {
+  height: min(76vh, 800px);
+  min-height: 550px;
+}
+.single-page .mushaf-leaf-right {
+  right: auto;
+  left: 0;
+  width: 100%;
+  border: 0;
+}
+.single-page .mushaf-turn-sheet {
+  width: 100%;
+}
+.single-page .mushaf-turn-sheet.turn-next {
+  transform-origin: left center;
+}
+.single-page .mushaf-turn-sheet.turn-previous {
+  transform-origin: left center;
+}
+
+@media (max-width: 720px) {
+  .mushaf-book { min-height: 520px; height: min(70vh, 720px); }
+  .single-page .mushaf-book { min-height: 520px; height: min(72vh, 740px); }
+  .mushaf-leaf { padding: 13px 12px; }
+  .mushaf-paper-content { padding: 10px 9px 8px; }
+  .mushaf-turn-face, .mushaf-turn-back { padding: 13px 12px; }
+  .mushaf-page-heading { font-size: 9px; }
+  .mushaf-surah-title { min-height: 38px; gap: 5px; margin-top: 6px; padding: 3px 7px; }
+  .mushaf-surah-title strong { font-size: 17px; }
+  .mushaf-surah-title span, .mushaf-surah-title i { font-size: 8px; }
+  .mushaf-text { line-height: 2.08; }
+  .mushaf-controls { gap: 12px; }
+}
+
+:root[dir="rtl"] .topbar-inner { direction: rtl; }
+:root[dir="rtl"] .desktop-nav { direction: rtl; }
+:root[dir="rtl"] .welcome-strip,
+:root[dir="rtl"] .home-section-heading,
+:root[dir="rtl"] .page-heading,
+:root[dir="rtl"] .section-card-heading { direction: rtl; }
+:root[dir="rtl"] .surah-row { direction: rtl; grid-template-columns:42px 1fr 130px 70px; }
