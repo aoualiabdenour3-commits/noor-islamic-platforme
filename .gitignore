@@ -2,3 +2,7 @@ node_modules/
 dist/
 *.tsbuildinfo
 .DS_Store
+.lighthouseci/
+playwright-report/
+test-results/
+coverage/

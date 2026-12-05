@@ -21,6 +21,8 @@ export type VerseBookmark = {
   arabic: string;
   translation: string;
   surahName: string;
+  collection?: string;
+  note?: string;
 };
 
 export type PlayerTrack = {
@@ -29,6 +31,10 @@ export type PlayerTrack = {
   surahId: number;
   surahName: string;
   url: string;
+};
+
+export type AudioResumeEntry = PlayerTrack & {
+  position: number;
 };
 
 export type Reciter = {

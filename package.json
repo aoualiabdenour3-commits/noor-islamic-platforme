@@ -5,9 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/generate-seo-static.mjs && tsc -b && vite build && node scripts/prerender-landing.mjs",
     "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc -b --pretty"
+    "typecheck": "tsc -b --pretty",
+    "test": "vitest run src/services",
+    "test:e2e": "playwright test",
+    "lint": "eslint src",
+    "format:check": "prettier --check src tests eslint.config.js playwright.config.ts package.json .prettierrc.json .lighthouserc.json",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -16,12 +21,22 @@
     "react-router-dom": "^6.28.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.0.0",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.0.0",
     "typescript": "~5.6.2",
-    "vite": "^6.0.5"
+    "typescript-eslint": "^8.74.0",
+    "vite": "^6.0.5",
+    "vitest": "^5.1.2"
   }
 }

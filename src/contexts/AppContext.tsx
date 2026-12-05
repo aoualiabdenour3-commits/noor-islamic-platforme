@@ -1,9 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { prayers } from "../data/content";
 import { getLocalDate, getSavedPrayerLocation } from "../services/prayer";
 import { fetchChapterAudio, fetchChapters } from "../services/quran";
 import { readStorage, writeStorage } from "../services/storage";
-import type { Chapter, PlayerTrack, VerseBookmark } from "../types";
+import type { AudioResumeEntry, Chapter, PlayerTrack, VerseBookmark } from "../types";
+import { useLanguage } from "../i18n/LanguageContext";
 
 type ReadingProgress = { surahId: number; verse: number };
 type PrayerMarks = Record<string, string[]>;
@@ -32,6 +42,8 @@ type AppContextValue = {
   playerError: string;
   isPlaying: boolean;
   setIsPlaying: (playing: boolean) => void;
+  resumePosition: number | null;
+  setResumePosition: (position: number | null) => void;
   playChapter: (reciterId: number, reciterName: string, surahId: number) => Promise<void>;
   playAdjacent: (direction: -1 | 1) => void;
 };
@@ -39,21 +51,38 @@ type AppContextValue = {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const { language, setLanguage, t } = useLanguage();
+  const translateRef = useRef(t);
+  translateRef.current = t;
+  const skipInitialPersist = useRef(false);
+  if (typeof window !== "undefined" && !skipInitialPersist.current) {
+    try {
+      skipInitialPersist.current = sessionStorage.getItem("noor.clear-data-on-reload") === "1";
+    } catch {
+      /* Storage can be disabled by the browser. */
+    }
+  }
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [chaptersLoading, setChaptersLoading] = useState(true);
   const [chaptersError, setChaptersError] = useState("");
-  const [language, setLanguageState] = useState<"en" | "ar">("ar");
   const [darkMode, setDarkModeState] = useState(() => readStorage("noor.darkMode", false));
-  const [displayName, setDisplayNameState] = useState(() => readStorage("noor.displayName", "Amina"));
-  const [bookmarks, setBookmarks] = useState<VerseBookmark[]>(() => readStorage("noor.bookmarks", []));
-  const [progress, setProgress] = useState<ReadingProgress>(() => readStorage("noor.progress", { surahId: 1, verse: 1 }));
-  const [prayerMarks, setPrayerMarks] = useState<PrayerMarks>(() => readStorage("noor.prayers", {}));
+  const [displayName, setDisplayNameState] = useState(() => readStorage("noor.displayName", ""));
+  const [bookmarks, setBookmarks] = useState<VerseBookmark[]>(() =>
+    readStorage("noor.bookmarks", []),
+  );
+  const [progress, setProgress] = useState<ReadingProgress>(() =>
+    readStorage("noor.progress", { surahId: 1, verse: 1 }),
+  );
+  const [prayerMarks, setPrayerMarks] = useState<PrayerMarks>(() =>
+    readStorage("noor.prayers", {}),
+  );
   const [favorites, setFavorites] = useState<number[]>(() => readStorage("noor.favorites", []));
   const [fontSize, setFontSizeState] = useState(() => readStorage("noor.fontSize", 30));
   const [track, setTrack] = useState<PlayerTrack | null>(null);
   const [playerLoading, setPlayerLoading] = useState(false);
   const [playerError, setPlayerError] = useState("");
   const [isPlaying, setIsPlaying] = useState(false);
+  const [resumePosition, setResumePosition] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -62,7 +91,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (active) setChapters(data);
       })
       .catch(() => {
-        if (active) setChaptersError("Surah list could not be loaded. Check your connection and try again.");
+        if (active) setChaptersError(translateRef.current("chaptersLoadError"));
       })
       .finally(() => {
         if (active) setChaptersLoading(false);
@@ -75,14 +104,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? "dark" : "light";
   }, [darkMode]);
-  useEffect(() => writeStorage("noor.language", language), [language]);
-  useEffect(() => writeStorage("noor.darkMode", darkMode), [darkMode]);
-  useEffect(() => writeStorage("noor.displayName", displayName), [displayName]);
-  useEffect(() => writeStorage("noor.bookmarks", bookmarks), [bookmarks]);
-  useEffect(() => writeStorage("noor.progress", progress), [progress]);
-  useEffect(() => writeStorage("noor.prayers", prayerMarks), [prayerMarks]);
-  useEffect(() => writeStorage("noor.favorites", favorites), [favorites]);
-  useEffect(() => writeStorage("noor.fontSize", fontSize), [fontSize]);
+  useEffect(() => {
+    if (skipInitialPersist.current) {
+      skipInitialPersist.current = false;
+      sessionStorage.removeItem("noor.clear-data-on-reload");
+      return;
+    }
+    writeStorage("noor.darkMode", darkMode);
+    writeStorage("noor.displayName", displayName);
+    writeStorage("noor.bookmarks", bookmarks);
+    writeStorage("noor.progress", progress);
+    writeStorage("noor.prayers", prayerMarks);
+    writeStorage("noor.favorites", favorites);
+    writeStorage("noor.fontSize", fontSize);
+  }, [darkMode, displayName, bookmarks, progress, prayerMarks, favorites, fontSize]);
 
   const toggleBookmark = useCallback((bookmark: VerseBookmark) => {
     setBookmarks((current) =>
@@ -111,7 +146,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toggleFavorite = useCallback((reciterId: number) => {
     setFavorites((current) =>
-      current.includes(reciterId) ? current.filter((id) => id !== reciterId) : [...current, reciterId],
+      current.includes(reciterId)
+        ? current.filter((id) => id !== reciterId)
+        : [...current, reciterId],
     );
   }, []);
 
@@ -119,23 +156,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
     async (reciterId: number, reciterName: string, surahId: number) => {
       const chapter = chapters.find((item) => item.id === surahId);
       if (!chapter) {
-        setPlayerError("Surah details are not available yet.");
+        setPlayerError(t("audioChapterUnavailable"));
         return;
       }
       setPlayerLoading(true);
       setPlayerError("");
+      setResumePosition(null);
       setIsPlaying(false);
       try {
         const url = await fetchChapterAudio(reciterId, surahId);
-        setTrack({ reciterId, reciterName, surahId, surahName: chapter.name_simple, url });
+        const nextTrack = { reciterId, reciterName, surahId, surahName: chapter.name_simple, url };
+        setTrack(nextTrack);
+        const saved = readStorage<Record<number, AudioResumeEntry>>("noor.audioResume", {});
+        const resume = saved[surahId];
+        if (resume?.reciterId === reciterId && resume.url === url && resume.position > 5) {
+          setResumePosition(resume.position);
+        }
         setIsPlaying(true);
       } catch {
-        setPlayerError("This recording could not be loaded. Please try another reciter or Surah.");
+        setPlayerError(t("audioLoadError"));
       } finally {
         setPlayerLoading(false);
       }
     },
-    [chapters],
+    [chapters, t],
   );
 
   const playAdjacent = useCallback(
@@ -153,7 +197,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       chaptersLoading,
       chaptersError,
       language,
-      setLanguage: setLanguageState,
+      setLanguage,
       darkMode,
       setDarkMode: setDarkModeState,
       displayName,
@@ -173,6 +217,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       playerError,
       isPlaying,
       setIsPlaying,
+      resumePosition,
+      setResumePosition,
       playChapter,
       playAdjacent,
     }),
@@ -187,12 +233,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       fontSize,
       isPlaying,
       language,
+      setLanguage,
       playAdjacent,
       playChapter,
       playerError,
       playerLoading,
       prayerMarks,
       progress,
+      resumePosition,
       track,
       toggleBookmark,
       toggleFavorite,

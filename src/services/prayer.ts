@@ -63,14 +63,105 @@ export const PRAYER_METHODS = [
   { id: 13, name: "Diyanet (13)" },
 ] as const;
 
-export const PRAYER_CITIES: PrayerLocation[] = [
-  PRAYER_CONFIG.fallbackLocation,
-  { id: "oran", name: "Oran", arabicName: "وهران", latitude: 35.6969, longitude: -0.6331, timezone: PRAYER_CONFIG.timezone },
-  { id: "constantine", name: "Constantine", arabicName: "قسنطينة", latitude: 36.365, longitude: 6.6147, timezone: PRAYER_CONFIG.timezone },
-  { id: "annaba", name: "Annaba", arabicName: "عنابة", latitude: 36.9, longitude: 7.7667, timezone: PRAYER_CONFIG.timezone },
-  { id: "tlemcen", name: "Tlemcen", arabicName: "تلمسان", latitude: 34.8888, longitude: -1.3187, timezone: PRAYER_CONFIG.timezone },
-  { id: "setif", name: "Setif", arabicName: "سطيف", latitude: 36.1898, longitude: 5.4108, timezone: PRAYER_CONFIG.timezone },
+const WILAYAS: Array<[string, string, number, number]> = [
+  ["Adrar", "أدرار", 27.8743, -0.2939],
+  ["Chlef", "الشلف", 36.1653, 1.3345],
+  ["Laghouat", "الأغواط", 33.8, 2.865],
+  ["Oum El Bouaghi", "أم البواقي", 35.8754, 7.1135],
+  ["Batna", "باتنة", 35.555, 6.1741],
+  ["Bejaia", "بجاية", 36.7509, 5.0567],
+  ["Biskra", "بسكرة", 34.8504, 5.7281],
+  ["Bechar", "بشار", 31.6167, -2.2167],
+  ["Blida", "البليدة", 36.47, 2.8277],
+  ["Bouira", "البويرة", 36.3749, 3.902],
+  ["Tamanrasset", "تمنراست", 22.785, 5.5228],
+  ["Tebessa", "تبسة", 35.4042, 8.1242],
+  ["Tlemcen", "تلمسان", 34.8888, -1.3188],
+  ["Tiaret", "تيارت", 35.371, 1.3169],
+  ["Tizi Ouzou", "تيزي وزو", 36.7169, 4.0497],
+  ["Algiers", "الجزائر العاصمة", 36.7538, 3.0588],
+  ["Djelfa", "الجلفة", 34.6728, 3.263],
+  ["Jijel", "جيجل", 36.821, 5.7667],
+  ["Setif", "سطيف", 36.1911, 5.4137],
+  ["Saida", "سعيدة", 34.8303, 0.1517],
+  ["Skikda", "سكيكدة", 36.8762, 6.9092],
+  ["Sidi Bel Abbes", "سيدي بلعباس", 35.1899, -0.6309],
+  ["Annaba", "عنابة", 36.9, 7.7667],
+  ["Guelma", "قالمة", 36.4621, 7.4261],
+  ["Constantine", "قسنطينة", 36.365, 6.6147],
+  ["Medea", "المدية", 36.2679, 2.7502],
+  ["Mostaganem", "مستغانم", 35.9311, 0.0892],
+  ["M'Sila", "المسيلة", 35.7058, 4.5419],
+  ["Mascara", "معسكر", 35.3966, 0.1403],
+  ["Ouargla", "ورقلة", 31.952, 5.333],
+  ["Oran", "وهران", 35.6969, -0.6331],
+  ["El Bayadh", "البيض", 33.6831, 1.0193],
+  ["Illizi", "إليزي", 26.4833, 8.4667],
+  ["Bordj Bou Arreridj", "برج بوعريريج", 36.0732, 4.7611],
+  ["Boumerdes", "بومرداس", 36.7595, 3.4724],
+  ["El Tarf", "الطارف", 36.7672, 8.3138],
+  ["Tindouf", "تندوف", 27.6742, -8.1478],
+  ["Tissemsilt", "تيسمسيلت", 35.6072, 1.8108],
+  ["El Oued", "الوادي", 33.3561, 6.8632],
+  ["Khenchela", "خنشلة", 35.4358, 7.1433],
+  ["Souk Ahras", "سوق أهراس", 36.2864, 7.9511],
+  ["Tipaza", "تيبازة", 36.5897, 2.4475],
+  ["Mila", "ميلة", 36.4503, 6.2644],
+  ["Ain Defla", "عين الدفلى", 36.2641, 1.9679],
+  ["Naama", "النعامة", 33.2667, -0.3167],
+  ["Ain Temouchent", "عين تموشنت", 35.2975, -1.1404],
+  ["Ghardaia", "غرداية", 32.4909, 3.6735],
+  ["Relizane", "غليزان", 35.7373, 0.55599],
+  ["Timimoun", "تيميمون", 29.2639, 0.231],
+  ["Bordj Badji Mokhtar", "برج باجي مختار", 21.327, 0.955],
+  ["Ouled Djellal", "أولاد جلال", 34.4333, 5.0667],
+  ["Beni Abbes", "بني عباس", 30.1333, -2.1667],
+  ["In Salah", "عين صالح", 27.197, 2.48],
+  ["In Guezzam", "عين قزام", 19.5667, 5.7667],
+  ["Touggourt", "تقرت", 33.1, 6.0667],
+  ["Djanet", "جانت", 24.55, 9.4833],
+  ["El M'Ghair", "المغير", 33.95, 5.9167],
+  ["El Meniaa", "المنيعة", 30.5833, 2.8833],
 ];
+export const PRAYER_CITIES: PrayerLocation[] = WILAYAS.map(
+  ([name, arabicName, latitude, longitude]) => ({
+    id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    name,
+    arabicName,
+    latitude,
+    longitude,
+    timezone: PRAYER_CONFIG.timezone,
+  }),
+);
+
+export function getQiblaBearing(latitude: number, longitude: number): number {
+  const kaabaLat = (21.4225 * Math.PI) / 180;
+  const lat = (latitude * Math.PI) / 180;
+  const deltaLon = ((39.8262 - longitude) * Math.PI) / 180;
+  const y = Math.sin(deltaLon);
+  const x = Math.cos(lat) * Math.tan(kaabaLat) - Math.sin(lat) * Math.cos(deltaLon);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
+export function formatHijriDate(date: Date, locale: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      calendar: "islamic-umalqura",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(locale, {
+      calendar: "islamic",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  }
+}
 
 export const DEFAULT_PRAYER_ADJUSTMENTS: PrayerAdjustments = {
   Fajr: 0,
@@ -101,19 +192,21 @@ function isValidTimezone(timezone: string): boolean {
 
 function isPrayerLocation(value: unknown): value is PrayerLocation {
   if (!isRecord(value)) return false;
-  return typeof value.id === "string"
-    && typeof value.name === "string"
-    && value.name.trim().length > 0
-    && typeof value.latitude === "number"
-    && Number.isFinite(value.latitude)
-    && value.latitude >= -90
-    && value.latitude <= 90
-    && typeof value.longitude === "number"
-    && Number.isFinite(value.longitude)
-    && value.longitude >= -180
-    && value.longitude <= 180
-    && typeof value.timezone === "string"
-    && isValidTimezone(value.timezone);
+  return (
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    value.name.trim().length > 0 &&
+    typeof value.latitude === "number" &&
+    Number.isFinite(value.latitude) &&
+    value.latitude >= -90 &&
+    value.latitude <= 90 &&
+    typeof value.longitude === "number" &&
+    Number.isFinite(value.longitude) &&
+    value.longitude >= -180 &&
+    value.longitude <= 180 &&
+    typeof value.timezone === "string" &&
+    isValidTimezone(value.timezone)
+  );
 }
 
 export function getSavedPrayerLocation(): PrayerLocation {
@@ -134,9 +227,8 @@ export function getSavedPrayerAdjustments(): PrayerAdjustments {
   const adjustments = { ...DEFAULT_PRAYER_ADJUSTMENTS };
   PRAYER_NAMES.forEach(({ key }) => {
     const value = saved[key];
-    adjustments[key] = typeof value === "number" && Number.isFinite(value)
-      ? Math.min(30, Math.max(-30, value))
-      : 0;
+    adjustments[key] =
+      typeof value === "number" && Number.isFinite(value) ? Math.min(30, Math.max(-30, value)) : 0;
   });
   return adjustments;
 }
@@ -187,19 +279,21 @@ function parseTime(value: unknown): string | null {
 function isPrayerDay(value: unknown): value is PrayerDay {
   if (!isRecord(value) || !isRecord(value.timings)) return false;
   const timings = value.timings;
-  return typeof value.date === "string"
-    && /^\d{4}-\d{2}-\d{2}$/.test(value.date)
-    && typeof value.location === "string"
-    && typeof value.latitude === "number"
-    && Number.isFinite(value.latitude)
-    && typeof value.longitude === "number"
-    && Number.isFinite(value.longitude)
-    && typeof value.timezone === "string"
-    && isValidTimezone(value.timezone)
-    && typeof value.method === "number"
-    && typeof value.fetchedAt === "string"
-    && Number.isFinite(Date.parse(value.fetchedAt))
-    && TIME_KEYS.every((key) => parseTime(timings[key]) !== null);
+  return (
+    typeof value.date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value.date) &&
+    typeof value.location === "string" &&
+    typeof value.latitude === "number" &&
+    Number.isFinite(value.latitude) &&
+    typeof value.longitude === "number" &&
+    Number.isFinite(value.longitude) &&
+    typeof value.timezone === "string" &&
+    isValidTimezone(value.timezone) &&
+    typeof value.method === "number" &&
+    typeof value.fetchedAt === "string" &&
+    Number.isFinite(Date.parse(value.fetchedAt)) &&
+    TIME_KEYS.every((key) => parseTime(timings[key]) !== null)
+  );
 }
 
 function sameCoordinates(left: number, right: number): boolean {
@@ -213,20 +307,30 @@ export function getCachedPrayerDay(
 ): PrayerDay | null {
   const cached = readStorage<unknown>(CACHE_KEY, []);
   if (!Array.isArray(cached)) return null;
-  return cached.find((item): item is PrayerDay => isPrayerDay(item)
-    && item.date === date
-    && item.method === method
-    && sameCoordinates(item.latitude, location.latitude)
-    && sameCoordinates(item.longitude, location.longitude)) ?? null;
+  return (
+    cached.find(
+      (item): item is PrayerDay =>
+        isPrayerDay(item) &&
+        item.date === date &&
+        item.method === method &&
+        sameCoordinates(item.latitude, location.latitude) &&
+        sameCoordinates(item.longitude, location.longitude),
+    ) ?? null
+  );
 }
 
 function cachePrayerDay(day: PrayerDay): void {
   const current = readStorage<unknown>(CACHE_KEY, []);
   const valid = Array.isArray(current) ? current.filter(isPrayerDay) : [];
-  const remaining = valid.filter((item) => !(item.date === day.date
-    && item.method === day.method
-    && sameCoordinates(item.latitude, day.latitude)
-    && sameCoordinates(item.longitude, day.longitude)));
+  const remaining = valid.filter(
+    (item) =>
+      !(
+        item.date === day.date &&
+        item.method === day.method &&
+        sameCoordinates(item.latitude, day.latitude) &&
+        sameCoordinates(item.longitude, day.longitude)
+      ),
+  );
   writeStorage(CACHE_KEY, [day, ...remaining].slice(0, 20));
 }
 
@@ -253,7 +357,12 @@ export async function fetchPrayerDay(
     if (!response.ok) throw new Error("Prayer-times service is unavailable.");
 
     const result: unknown = await response.json();
-    if (!isRecord(result) || result.code !== 200 || !isRecord(result.data) || !isRecord(result.data.timings)) {
+    if (
+      !isRecord(result) ||
+      result.code !== 200 ||
+      !isRecord(result.data) ||
+      !isRecord(result.data.timings)
+    ) {
       throw new Error("The prayer-times response was invalid.");
     }
 
@@ -300,9 +409,11 @@ function zonedParts(date: Date, timezone: string): Record<string, number> {
     minute: "2-digit",
     hourCycle: "h23",
   }).formatToParts(date);
-  return Object.fromEntries(parts
-    .filter((part) => ["year", "month", "day", "hour", "minute"].includes(part.type))
-    .map((part) => [part.type, Number(part.value)]));
+  return Object.fromEntries(
+    parts
+      .filter((part) => ["year", "month", "day", "hour", "minute"].includes(part.type))
+      .map((part) => [part.type, Number(part.value)]),
+  );
 }
 
 function localDateTimeToDate(date: string, time: string, timezone: string): Date {
@@ -313,7 +424,13 @@ function localDateTimeToDate(date: string, time: string, timezone: string): Date
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const parts = zonedParts(new Date(timestamp), timezone);
-    const representedUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+    const representedUtc = Date.UTC(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+    );
     const nextTimestamp = timestamp + desiredUtc - representedUtc;
     if (nextTimestamp === timestamp) break;
     timestamp = nextTimestamp;

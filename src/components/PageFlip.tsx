@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 type PageFlipProps = {
@@ -28,9 +36,12 @@ export default function PageFlip({ pages, initialPage = 0, onPageChange }: PageF
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => () => {
-    if (turnTimer.current !== null) window.clearTimeout(turnTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (turnTimer.current !== null) window.clearTimeout(turnTimer.current);
+    },
+    [],
+  );
 
   const start = singlePage ? page : page - (page % 2);
   const rightIndex = start;
@@ -41,12 +52,8 @@ export default function PageFlip({ pages, initialPage = 0, onPageChange }: PageF
   const hasNext = singlePage ? page < pages.length - 1 : start + 2 < pages.length;
   const nextIndex = singlePage ? page + 1 : start + 2;
   const previousIndex = singlePage ? page - 1 : start - 2;
-  const flipFront = turning === "next"
-    ? singlePage ? rightPage : leftPage
-    : rightPage;
-  const flipBack = turning === "next"
-    ? pages[nextIndex]
-    : pages[previousIndex];
+  const flipFront = turning === "next" ? (singlePage ? rightPage : leftPage) : rightPage;
+  const flipBack = turning === "next" ? pages[nextIndex] : pages[previousIndex];
 
   const pageIndicator = useMemo(() => {
     if (singlePage) return `${rightIndex + 1} / ${pages.length}`;
@@ -105,14 +112,27 @@ export default function PageFlip({ pages, initialPage = 0, onPageChange }: PageF
   }
 
   return (
-    <section className={`page-flip-reader ${singlePage ? "single-page" : "double-page"}`} ref={frameRef} aria-label="قارئ صفحات القرآن">
+    <section
+      className={`page-flip-reader ${singlePage ? "single-page" : "double-page"}`}
+      ref={frameRef}
+      aria-label="قارئ صفحات القرآن"
+    >
       <div
         className="mushaf-book"
+        role="application"
+        aria-label="قارئ صفحات القرآن، استخدم الأسهم لقلب الصفحات"
         onClick={onBookClick}
-        onPointerCancel={() => { pointerStart.current = null; }}
+        onPointerCancel={() => {
+          pointerStart.current = null;
+        }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            go("next");
+            return;
+          }
           if (event.key === "ArrowLeft") {
             event.preventDefault();
             go("next");
@@ -123,23 +143,41 @@ export default function PageFlip({ pages, initialPage = 0, onPageChange }: PageF
         }}
         tabIndex={0}
       >
-          {!singlePage && <div className="mushaf-spine" aria-hidden="true" />}
-          {!singlePage && leftPage !== undefined && <div className="mushaf-leaf mushaf-leaf-left">{leftPage}</div>}
-          {rightPage !== undefined && <div className="mushaf-leaf mushaf-leaf-right">{rightPage}</div>}
+        {!singlePage && <div className="mushaf-spine" aria-hidden="true" />}
+        {!singlePage && leftPage !== undefined && (
+          <div className="mushaf-leaf mushaf-leaf-left">{leftPage}</div>
+        )}
+        {rightPage !== undefined && (
+          <div className="mushaf-leaf mushaf-leaf-right">{rightPage}</div>
+        )}
         {turning && flipFront !== undefined && (
-          <div className={`mushaf-turn-sheet ${turning === "next" ? "turn-next" : "turn-previous"} ${singlePage ? "turn-single" : ""}`}>
+          <div
+            className={`mushaf-turn-sheet ${turning === "next" ? "turn-next" : "turn-previous"} ${singlePage ? "turn-single" : ""}`}
+          >
             <div className="mushaf-turn-face">{flipFront}</div>
             <div className="mushaf-turn-back">{flipBack}</div>
           </div>
         )}
       </div>
       <div className="mushaf-controls">
-        <button className="mushaf-control-button" onClick={() => go("previous")} disabled={!hasPrevious || !!turning} aria-label="الصفحة السابقة">
+        <button
+          className="mushaf-control-button"
+          onClick={() => go("previous")}
+          disabled={!hasPrevious || !!turning}
+          aria-label="الصفحة السابقة"
+        >
           <ArrowRight size={17} />
           <span>السابق</span>
         </button>
-        <span className="mushaf-page-count" aria-live="polite">{pageIndicator}</span>
-        <button className="mushaf-control-button" onClick={() => go("next")} disabled={!hasNext || !!turning} aria-label="الصفحة التالية">
+        <span className="mushaf-page-count" aria-live="polite">
+          {pageIndicator}
+        </span>
+        <button
+          className="mushaf-control-button"
+          onClick={() => go("next")}
+          disabled={!hasNext || !!turning}
+          aria-label="الصفحة التالية"
+        >
           <span>التالي</span>
           <ArrowLeft size={17} />
         </button>

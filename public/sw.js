@@ -1,5 +1,5 @@
-const CACHE = "noor-shell-v2";
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/noor-logo.png"];
+const CACHE = "noor-shell-v3";
+const APP_SHELL = ["/index.html", "/dashboard", "/manifest.webmanifest", "/noor-logo.png", "/noor-icon-192.png", "/noor-icon-512.png", "/noor-icon-maskable.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)));
@@ -19,7 +19,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/index.html")));
+    event.respondWith(fetch(request).catch(async () => (await caches.match("/index.html")) || Response.error()));
     return;
   }
 

@@ -113,11 +113,19 @@ export default function PullCord({
     reduceMotion: false,
   });
 
-  const latest = useRef({ checked, toggle: (next: boolean) => { void next; } });
-  const toggle = useCallback((next: boolean) => {
-    if (checkedProp === undefined) setInternal(next);
-    onCheckedChange?.(next);
-  }, [checkedProp, onCheckedChange]);
+  const latest = useRef({
+    checked,
+    toggle: (next: boolean) => {
+      void next;
+    },
+  });
+  const toggle = useCallback(
+    (next: boolean) => {
+      if (checkedProp === undefined) setInternal(next);
+      onCheckedChange?.(next);
+    },
+    [checkedProp, onCheckedChange],
+  );
   latest.current = { checked, toggle };
 
   const draw = useCallback(() => {
@@ -177,22 +185,25 @@ export default function PullCord({
     return moved;
   }, [integrate, constrain]);
 
-  const tick = useCallback((now: number) => {
-    const s = sim.current;
-    s.raf = 0;
-    const elapsed = s.last ? Math.min((now - s.last) / 1000, 0.05) : STEP;
-    s.last = now;
-    s.carry += elapsed;
-    let moved = 0;
-    while (s.carry >= STEP) {
-      moved = Math.max(moved, step());
-      s.carry -= STEP;
-    }
-    draw();
-    s.still = moved < REST_EPSILON ? s.still + 1 : 0;
-    if (s.held > 0 || s.still < REST_STEPS) s.raf = requestAnimationFrame(tick);
-    else s.last = 0;
-  }, [draw, step]);
+  const tick = useCallback(
+    (now: number) => {
+      const s = sim.current;
+      s.raf = 0;
+      const elapsed = s.last ? Math.min((now - s.last) / 1000, 0.05) : STEP;
+      s.last = now;
+      s.carry += elapsed;
+      let moved = 0;
+      while (s.carry >= STEP) {
+        moved = Math.max(moved, step());
+        s.carry -= STEP;
+      }
+      draw();
+      s.still = moved < REST_EPSILON ? s.still + 1 : 0;
+      if (s.held > 0 || s.still < REST_STEPS) s.raf = requestAnimationFrame(tick);
+      else s.last = 0;
+    },
+    [draw, step],
+  );
 
   const wake = useCallback(() => {
     const s = sim.current;
@@ -292,7 +303,9 @@ export default function PullCord({
   };
 
   return (
-    <div className={`noor-pull-cord ${checked ? "is-on" : "is-off"} ${compact ? "is-compact" : ""} ${className}`}>
+    <div
+      className={`noor-pull-cord ${checked ? "is-on" : "is-off"} ${compact ? "is-compact" : ""} ${className}`}
+    >
       <svg
         aria-hidden="true"
         className={grabbing ? "is-grabbing" : ""}
@@ -306,7 +319,10 @@ export default function PullCord({
         height={compact ? 62 : HEIGHT}
       >
         <line className="pull-ceiling" x1={WIDTH / 2} x2={WIDTH / 2} y1={0} y2={62} />
-        <path className="pull-shade" d={`M${WIDTH / 2 - 14} 62 h28 l38 50 q2 4 -3 4 h-98 q-5 0 -3 -4 Z`} />
+        <path
+          className="pull-shade"
+          d={`M${WIDTH / 2 - 14} 62 h28 l38 50 q2 4 -3 4 h-98 q-5 0 -3 -4 Z`}
+        />
         <path className="pull-bulb" d={`M${WIDTH / 2 - 15} 116 a15 13 0 0 0 30 0 Z`} />
         <path className="pull-cord" d={REST_PATH} fill="none" ref={cordRef} strokeLinecap="round" />
         <path
@@ -319,16 +335,23 @@ export default function PullCord({
           stroke="transparent"
           strokeWidth={22}
         />
-        <g className={grabbing ? "" : "pull-hit"} onPointerDown={handlePointerDown} ref={beadRef} transform={`translate(${ANCHOR.x} ${ANCHOR.y + LINKS * LINK})`}>
+        <g
+          className={grabbing ? "" : "pull-hit"}
+          onPointerDown={handlePointerDown}
+          ref={beadRef}
+          transform={`translate(${ANCHOR.x} ${ANCHOR.y + LINKS * LINK})`}
+        >
           <circle fill="transparent" r={20} />
           {focused && <rect className="pull-focus" height={30} rx={9} width={20} x={-10} y={-4} />}
           <rect className="pull-bead" height={20} rx={5} width={10} x={-5} y={1} />
         </g>
       </svg>
-      {!compact && <div className="pull-cord-label">
-        <strong>{label}</strong>
-        <span>{checked ? "الوضع النهاري" : "الوضع الليلي"} · اسحب الحبل</span>
-      </div>}
+      {!compact && (
+        <div className="pull-cord-label">
+          <strong>{label}</strong>
+          <span>{checked ? "الوضع النهاري" : "الوضع الليلي"} · اسحب الحبل</span>
+        </div>
+      )}
       <button
         aria-checked={checked}
         aria-label={label}

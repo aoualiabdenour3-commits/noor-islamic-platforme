@@ -1,0 +1,1263 @@
+.landing-topo-surface {
+  min-height: 100vh;
+  background: #f8f5eb;
+  color: #17372f;
+}
+.landing-page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+.landing-nav {
+  width: min(1180px, calc(100% - 56px));
+  height: 82px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  border-bottom: 1px solid rgba(7, 91, 70, 0.1);
+}
+.landing-brand {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  color: #075b46;
+  font:
+    800 19px "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-brand img {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  object-fit: cover;
+}
+.landing-nav nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 38px);
+  margin: 0 auto;
+}
+.landing-nav nav a,
+.landing-footer nav a {
+  min-height: 44px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  color: #62756b;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.18s ease;
+}
+.landing-nav nav a:hover,
+.landing-footer nav a:hover {
+  color: #075b46;
+}
+.landing-nav-cta {
+  min-height: 44px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9px;
+  background: #075b46;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.landing-hero {
+  position: relative;
+  width: min(1180px, calc(100% - 56px));
+  min-height: 600px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 36px;
+}
+.landing-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+  padding: 70px 0 90px;
+}
+.landing-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #e8d7a8;
+  font-size: 12px;
+  font-weight: 800;
+}
+.landing-eyebrow > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c5a45d;
+  box-shadow: 0 0 0 4px rgba(197, 164, 93, 0.14);
+}
+.landing-hero h1 {
+  max-width: 590px;
+  margin: 22px 0 17px;
+  color: #17372f;
+  font:
+    700 clamp(42px, 5.2vw, 68px)/1.08 "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-hero h1 em {
+  color: #087052;
+  font-style: normal;
+}
+.landing-hero-copy > p:not(.landing-reassurance) {
+  max-width: 470px;
+  margin: 0;
+  color: #6f8076;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.landing-actions {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 28px;
+}
+.landing-button {
+  min-height: 48px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.landing-button:hover,
+.landing-nav-cta:hover {
+  transform: translateY(-2px);
+}
+.landing-button-primary {
+  color: white;
+  background: #075b46;
+  box-shadow: 0 9px 22px rgba(7, 91, 70, 0.18);
+}
+.landing-button-primary:hover {
+  background: #064a3b;
+  box-shadow: 0 12px 25px rgba(7, 91, 70, 0.22);
+}
+.landing-button-secondary {
+  border: 1px solid rgba(7, 91, 70, 0.16);
+  color: #075b46;
+  background: rgba(255, 253, 250, 0.62);
+}
+.landing-reassurance {
+  margin: 13px 0 0;
+  color: #829087;
+  font-size: 12px;
+}
+.landing-hero-art {
+  position: relative;
+  height: 430px;
+  overflow: hidden;
+  border: 1px solid rgba(7, 91, 70, 0.08);
+  border-radius: 48% 48% 28px 28px;
+  background: radial-gradient(
+    ellipse at 54% 58%,
+    rgba(228, 215, 173, 0.62),
+    rgba(228, 215, 173, 0.11) 37%,
+    rgba(255, 253, 250, 0.18) 69%
+  );
+}
+.landing-art-glow {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  width: 210px;
+  height: 210px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(241, 219, 166, 0.52),
+    rgba(241, 219, 166, 0.06) 70%,
+    transparent 71%
+  );
+}
+.landing-art-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(197, 164, 93, 0.24);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.landing-art-orbit-one {
+  width: 350px;
+  height: 350px;
+}
+.landing-art-orbit-two {
+  width: 285px;
+  height: 285px;
+}
+.landing-art-moon {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  color: #c5a45d;
+  font:
+    400 48px "Amiri",
+    serif;
+  transform: translateX(-50%) rotate(-25deg);
+}
+.landing-art-dome {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 75px;
+  width: 190px;
+  height: 118px;
+  transform: translateX(-50%);
+  border-radius: 100px 100px 12px 12px;
+  background: linear-gradient(145deg, #d9d4bc, #a3b5a2);
+  box-shadow: inset 0 -17px 26px rgba(6, 61, 50, 0.13);
+}
+.landing-art-dome:before {
+  position: absolute;
+  top: -23px;
+  left: 50%;
+  width: 2px;
+  height: 27px;
+  background: #c5a45d;
+  content: "";
+}
+.landing-art-dome:after {
+  position: absolute;
+  top: -31px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translateX(-50%);
+  border: 1px solid #c5a45d;
+  border-radius: 50%;
+  content: "";
+}
+.landing-art-dome span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 55px;
+  height: 76px;
+  transform: translateX(-50%);
+  border-radius: 30px 30px 0 0;
+  background: rgba(6, 61, 50, 0.46);
+}
+.landing-art-minaret {
+  position: absolute;
+  z-index: 3;
+  bottom: 48px;
+  width: 26px;
+  height: 150px;
+  border-radius: 13px 13px 2px 2px;
+  background: linear-gradient(90deg, #d7ccaf, #91a28e);
+}
+.landing-art-minaret:before {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 14px;
+  height: 22px;
+  transform: translateX(-50%);
+  border: 1px solid #c5a45d;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  content: "";
+}
+.landing-art-minaret-one {
+  left: calc(50% - 138px);
+  height: 185px;
+}
+.landing-art-minaret-two {
+  inset-inline-start: calc(50% - 140px);
+  height: 135px;
+}
+.landing-art-hill {
+  position: absolute;
+  inset-inline-start: -10%;
+  bottom: -64px;
+  inset-inline-end: -10%;
+  height: 150px;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(145deg, rgba(7, 91, 70, 0.17), rgba(7, 91, 70, 0.04));
+}
+.landing-art-star {
+  position: absolute;
+  z-index: 2;
+  color: #b3954f;
+}
+.star-one {
+  top: 144px;
+  inset-inline-end: 22%;
+  font-size: 18px;
+}
+.star-two {
+  top: 200px;
+  inset-inline-start: 21%;
+  font-size: 22px;
+}
+.star-three {
+  top: 85px;
+  inset-inline-start: 29%;
+  font-size: 14px;
+}
+.landing-art-label {
+  position: absolute;
+  z-index: 4;
+  inset-inline-start: 17px;
+  bottom: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid rgba(7, 91, 70, 0.09);
+  border-radius: 10px;
+  background: rgba(255, 253, 250, 0.9);
+  color: #567064;
+  box-shadow: 0 8px 20px rgba(37, 62, 50, 0.08);
+  font-size: 14px;
+  font-weight: 700;
+}
+.landing-scroll {
+  min-height: 44px;
+  padding: 0 8px;
+  position: absolute;
+  bottom: 27px;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8a968e;
+  font-size: 12px;
+}
+.landing-section {
+  width: min(1080px, calc(100% - 56px));
+  margin: 0 auto;
+}
+.landing-about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 100px;
+  padding: 94px 0;
+  border-top: 1px solid rgba(7, 91, 70, 0.1);
+}
+.landing-section-intro h2,
+.landing-section-heading h2,
+.landing-faq-heading h2 {
+  margin: 13px 0 0;
+  color: #17372f;
+  font:
+    700 clamp(28px, 3.3vw, 42px)/1.18 "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-about-copy p {
+  margin: 0 0 14px;
+  color: #68796f;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.landing-text-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: #075b46;
+  font-size: 14px;
+  font-weight: 800;
+}
+.landing-features {
+  padding: 85px 0 96px;
+}
+.landing-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+.landing-section-heading > p {
+  max-width: 310px;
+  margin: 0 0 4px;
+  color: #77857d;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.landing-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.landing-feature-card {
+  position: relative;
+  min-height: 228px;
+  padding: 23px 20px;
+  border: 1px solid rgba(7, 91, 70, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 253, 250, 0.78);
+  box-shadow: 0 9px 28px rgba(37, 62, 50, 0.035);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.landing-feature-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(7, 91, 70, 0.23);
+  box-shadow: 0 16px 34px rgba(37, 62, 50, 0.09);
+}
+.landing-feature-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+.landing-feature-icon.green {
+  color: #075b46;
+  background: #e9f0e8;
+}
+.landing-feature-icon.gold {
+  color: #9a7e42;
+  background: #f3eedf;
+}
+.landing-feature-icon.rose {
+  color: #986a5a;
+  background: #f4e8e2;
+}
+.landing-feature-icon.sand {
+  color: #527166;
+  background: #e8efeb;
+}
+.landing-feature-card h3 {
+  margin: 19px 0 8px;
+  color: #17372f;
+  font:
+    700 15px "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-feature-card p {
+  margin: 0;
+  color: #75837b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.landing-feature-arrow {
+  position: absolute;
+  inset-inline-start: 18px;
+  bottom: 16px;
+  color: #9a7e42;
+}
+.landing-feature-note {
+  margin: 18px 0 0;
+  color: #89948d;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.landing-preview {
+  width: 100%;
+  max-width: none;
+  padding: 84px max(28px, calc((100% - 1080px) / 2));
+  display: grid;
+  grid-template-columns: 0.75fr 1.25fr;
+  align-items: center;
+  gap: 55px;
+  background: #075b46;
+  color: white;
+}
+.landing-preview-copy {
+  max-width: 360px;
+}
+.landing-preview-copy .landing-eyebrow {
+  color: #7a6232;
+}
+.landing-preview-copy h2 {
+  margin: 15px 0 12px;
+  color: white;
+  font:
+    700 clamp(30px, 3.7vw, 44px)/1.15 "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-preview-copy p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.landing-button-light {
+  margin-top: 23px;
+  color: #075b46;
+  background: #fffdfa;
+}
+.landing-button-light:hover {
+  background: #f4efdf;
+}
+.landing-device-frame {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 8px solid #17372f;
+  border-radius: 22px;
+  background: #f8f5eb;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.24);
+}
+.landing-device-top {
+  height: 25px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #17372f;
+}
+.landing-device-top span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+.landing-preview-screen {
+  min-height: 325px;
+  padding: 20px;
+  background: #f8f5eb;
+  color: #17372f;
+}
+.landing-preview-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.landing-preview-heading span {
+  color: #5d6d63;
+  font-size: 14px;
+}
+.landing-preview-heading strong {
+  color: #17372f;
+  font-size: 20px;
+}
+.landing-preview-label {
+  display: inline-flex;
+  margin-top: 12px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e9f0e8;
+  color: #075b46;
+  font-size: 14px;
+  font-weight: 700;
+}
+.landing-preview-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 13px;
+}
+.landing-preview-card {
+  min-height: 114px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  border: 1px solid #e9e3d4;
+  border-radius: 13px;
+  background: #fffdfa;
+}
+.landing-preview-icon {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #075b46;
+  background: #e9f0e8;
+}
+.landing-preview-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.landing-preview-kicker,
+.landing-preview-detail {
+  color: #5d6d63;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.landing-preview-card strong {
+  color: #17372f;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.landing-preview-card .landing-preview-arabic {
+  font-family: "Amiri", serif;
+  font-size: 20px;
+}
+.landing-preview-prayer .landing-preview-icon {
+  color: #9a7e42;
+  background: #f3eedf;
+}
+.landing-preview-dua {
+  grid-column: 1 / -1;
+  min-height: 96px;
+}
+.landing-preview-dua .landing-preview-icon {
+  color: #986a5a;
+  background: #f4e8e2;
+}
+.landing-steps {
+  padding: 92px 0;
+}
+.landing-step-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-step-list li {
+  min-height: 146px;
+  padding: 19px 18px 0 0;
+  border-top: 1px solid rgba(7, 91, 70, 0.19);
+}
+.landing-step-list li > span {
+  color: #e8d7a8;
+  font:
+    700 12px "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-step-list h3 {
+  margin: 15px 0 7px;
+  color: #17372f;
+  font:
+    700 14px "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-step-list p {
+  max-width: 215px;
+  margin: 0;
+  color: #7a8880;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.landing-faq {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 70px;
+  padding: 85px 0 100px;
+  border-top: 1px solid rgba(7, 91, 70, 0.1);
+}
+.landing-faq-list details {
+  border-bottom: 1px solid rgba(7, 91, 70, 0.13);
+}
+.landing-faq-list summary {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #17372f;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  list-style: none;
+}
+.landing-faq-list summary::-webkit-details-marker {
+  display: none;
+}
+.landing-faq-list summary span {
+  color: #a88d50;
+  font-size: 19px;
+  font-weight: 400;
+  transition: transform 0.2s ease;
+}
+.landing-faq-list details[open] summary span {
+  transform: rotate(45deg);
+}
+.landing-faq-list details p {
+  max-width: 620px;
+  margin: -2px 32px 17px 0;
+  color: #718077;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.landing-final-cta {
+  padding: 82px 20px 88px;
+  text-align: center;
+  background: #f1ecdf;
+}
+.landing-final-cta h2 {
+  margin: 14px 0 8px;
+  color: #17372f;
+  font:
+    700 clamp(29px, 4vw, 43px)/1.2 "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-final-cta > p {
+  margin: 0;
+  color: #748179;
+  font-size: 14px;
+}
+.landing-final-cta .landing-actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+.landing-final-cta > small {
+  display: block;
+  margin-top: 12px;
+  color: #859189;
+  font-size: 12px;
+}
+.landing-footer {
+  width: min(1180px, calc(100% - 56px));
+  min-height: 112px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.landing-footer .landing-brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.landing-footer .landing-brand {
+  font-size: 15px;
+}
+.landing-footer > p {
+  margin: 0 auto 0 0;
+  color: #839087;
+  font-size: 12px;
+}
+.landing-footer nav {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+.landing-footer nav a {
+  font-size: 12px;
+}
+.landing-footer > small {
+  color: #929c95;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .landing-hero {
+    min-height: 550px;
+    gap: 18px;
+  }
+  .landing-hero-art {
+    height: 380px;
+  }
+  .landing-feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .landing-preview {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 30px;
+  }
+  .landing-faq {
+    gap: 35px;
+  }
+  .landing-footer {
+    flex-wrap: wrap;
+    padding: 20px 0;
+  }
+  .landing-footer > p {
+    margin-inline-start: auto;
+  }
+}
+@media (max-width: 640px) {
+  .landing-nav {
+    width: calc(100% - 32px);
+    height: 68px;
+    gap: 10px;
+  }
+  .landing-brand {
+    font-size: 16px;
+    gap: 7px;
+  }
+  .landing-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+  .landing-nav nav {
+    display: none;
+  }
+  .landing-nav-cta {
+    margin-inline-end: auto;
+    min-height: 44px;
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .landing-hero {
+    width: calc(100% - 36px);
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 38px 0 46px;
+  }
+  .landing-hero-copy {
+    padding: 15px 0 0;
+  }
+  .landing-hero h1 {
+    max-width: 490px;
+    margin: 17px 0 13px;
+    font-size: clamp(40px, 11vw, 58px);
+  }
+  .landing-hero-copy > p:not(.landing-reassurance) {
+    font-size: 14px;
+  }
+  .landing-hero-art {
+    width: min(100%, 410px);
+    height: 300px;
+    justify-self: center;
+    margin-top: 12px;
+    border-radius: 48% 48% 24px 24px;
+  }
+  .landing-art-dome {
+    bottom: 51px;
+    width: 150px;
+    height: 90px;
+  }
+  .landing-art-dome span {
+    width: 42px;
+    height: 59px;
+  }
+  .landing-art-minaret {
+    bottom: 34px;
+    height: 120px;
+  }
+  .landing-art-minaret-one {
+    left: calc(50% - 112px);
+    height: 145px;
+  }
+  .landing-art-minaret-two {
+    inset-inline-start: calc(50% - 113px);
+    height: 105px;
+  }
+  .landing-scroll {
+    bottom: 14px;
+    inset-inline-end: 0;
+  }
+  .landing-section {
+    width: calc(100% - 36px);
+  }
+  .landing-about {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 62px 0;
+  }
+  .landing-section-intro h2,
+  .landing-section-heading h2,
+  .landing-faq-heading h2 {
+    font-size: 30px;
+  }
+  .landing-about-copy p {
+    font-size: 14px;
+  }
+  .landing-features {
+    padding: 60px 0;
+  }
+  .landing-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .landing-feature-grid {
+    gap: 9px;
+  }
+  .landing-feature-card {
+    min-height: 205px;
+    padding: 16px 13px;
+  }
+  .landing-feature-card h3 {
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  .landing-feature-card p {
+    font-size: 14px;
+  }
+  .landing-feature-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .landing-feature-note {
+    font-size: 12px;
+  }
+  .landing-preview {
+    padding: 58px 18px;
+    grid-template-columns: 1fr;
+    gap: 27px;
+  }
+  .landing-preview-copy {
+    max-width: 440px;
+  }
+  .landing-device-frame {
+    max-width: 420px;
+    justify-self: center;
+    border-width: 9px;
+    border-radius: 30px;
+  }
+  .landing-device-top {
+    height: 30px;
+    justify-content: center;
+  }
+  .landing-device-top span:nth-child(2) {
+    width: 40px;
+    height: 5px;
+    border-radius: 5px;
+  }
+  .landing-preview-screen {
+    min-height: 0;
+    padding: 20px 16px 18px;
+  }
+  .landing-preview-heading strong {
+    font-size: 21px;
+  }
+  .landing-preview-cards {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .landing-preview-card,
+  .landing-preview-dua {
+    grid-column: auto;
+    min-height: 0;
+    padding: 12px 14px;
+  }
+  .landing-preview-card strong {
+    font-size: 16px;
+  }
+  .landing-preview-card .landing-preview-arabic {
+    font-size: 21px;
+  }
+  .landing-steps {
+    padding: 62px 0;
+  }
+  .landing-step-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    margin-top: 23px;
+  }
+  .landing-step-list li {
+    min-height: 120px;
+    padding-top: 14px;
+  }
+  .landing-step-list h3 {
+    margin-top: 10px;
+  }
+  .landing-faq {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 60px 0;
+  }
+  .landing-faq-list summary {
+    min-height: 53px;
+    font-size: 14px;
+  }
+  .landing-faq-list details p {
+    font-size: 14px;
+  }
+  .landing-final-cta {
+    padding: 60px 18px;
+  }
+  .landing-final-cta h2 {
+    font-size: 31px;
+  }
+  .landing-footer {
+    width: calc(100% - 36px);
+    gap: 12px;
+  }
+  .landing-footer > p {
+    width: calc(100% - 145px);
+    margin: 0;
+  }
+  .landing-footer nav {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    order: 3;
+  }
+  .landing-footer > small {
+    margin-inline-end: auto;
+  }
+}
+/* Noor landing palette */
+.landing-topo-surface {
+  background: #075b46;
+  color: #fffdfa;
+}
+.topo-background-canvas-surface {
+  color: rgba(255, 253, 250, 0.8);
+}
+.landing-nav {
+  border-bottom-color: rgba(255, 253, 250, 0.15);
+}
+.landing-brand {
+  color: #fffdfa;
+}
+.landing-nav nav a,
+.landing-footer nav a {
+  color: rgba(255, 253, 250, 0.76);
+}
+.landing-nav nav a:hover,
+.landing-footer nav a:hover {
+  color: #fffdfa;
+}
+.landing-nav-cta {
+  color: #075b46;
+  background: #fffdfa;
+}
+.landing-hero h1 {
+  color: #fffdfa;
+}
+.landing-hero h1 em {
+  color: #e8d7a8;
+}
+.landing-hero-copy > p:not(.landing-reassurance) {
+  color: rgba(255, 253, 250, 0.78);
+}
+.landing-button-primary {
+  color: #075b46;
+  background: #fffdfa;
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.16);
+}
+.landing-button-primary:hover {
+  color: #063d32;
+  background: #f1ecdf;
+}
+.landing-button-secondary {
+  border-color: rgba(255, 253, 250, 0.4);
+  color: #fffdfa;
+  background: rgba(255, 253, 250, 0.08);
+}
+.landing-reassurance {
+  color: rgba(255, 253, 250, 0.84);
+}
+.landing-hero-art {
+  border-color: rgba(255, 253, 250, 0.15);
+  background: radial-gradient(
+    ellipse at 54% 58%,
+    rgba(228, 215, 173, 0.68),
+    rgba(228, 215, 173, 0.18) 37%,
+    rgba(255, 253, 250, 0.16) 69%
+  );
+}
+.landing-about {
+  border-top-color: rgba(255, 253, 250, 0.15);
+}
+.landing-section-intro h2,
+.landing-section-heading h2,
+.landing-faq-heading h2 {
+  color: #fffdfa;
+}
+.landing-about-copy p {
+  color: rgba(255, 253, 250, 0.76);
+}
+.landing-text-link {
+  color: #f0dfb1;
+}
+.landing-section-heading > p {
+  color: rgba(255, 253, 250, 0.7);
+}
+.landing-feature-card {
+  border-color: rgba(255, 253, 250, 0.68);
+  background: #fffdfa;
+}
+.landing-feature-card h3 {
+  color: #17372f;
+}
+.landing-feature-card p {
+  color: #68796f;
+}
+.landing-feature-arrow {
+  color: #075b46;
+}
+.landing-feature-note {
+  color: rgba(255, 253, 250, 0.84);
+}
+.landing-preview {
+  background: #f8f5eb;
+  color: #17372f;
+}
+.landing-preview-copy .landing-eyebrow {
+  color: #7a6232;
+}
+.landing-preview-copy h2 {
+  color: #17372f;
+}
+.landing-preview-copy p {
+  color: #5b6d62;
+}
+.landing-button-light {
+  color: #fffdfa;
+  background: #075b46;
+}
+.landing-button-light:hover {
+  background: #063d32;
+}
+.landing-step-list li {
+  border-top-color: rgba(255, 253, 250, 0.3);
+}
+.landing-step-list h3 {
+  color: #fffdfa;
+}
+.landing-step-list p {
+  color: rgba(255, 253, 250, 0.74);
+}
+.landing-faq {
+  border-top-color: rgba(255, 253, 250, 0.15);
+}
+.landing-faq-list details {
+  border-bottom-color: rgba(255, 253, 250, 0.22);
+}
+.landing-faq-list summary {
+  color: #fffdfa;
+}
+.landing-faq-list details p {
+  color: rgba(255, 253, 250, 0.76);
+}
+.landing-final-cta {
+  background: #f1ecdf;
+}
+.landing-final-cta .landing-eyebrow {
+  color: #7a6232;
+}
+.landing-final-cta h2 {
+  color: #075b46;
+}
+.landing-final-cta > p {
+  color: #526b5f;
+}
+.landing-final-cta > small {
+  color: #526b5f;
+}
+.landing-footer > p {
+  color: rgba(255, 253, 250, 0.7);
+}
+.landing-footer > small {
+  color: rgba(255, 253, 250, 0.84);
+}
+.landing-footer nav a:hover {
+  color: #e8d7a8;
+}
+.landing-scroll {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  color: rgba(255, 253, 250, 0.84);
+}
+.landing-feature-arrow {
+  inset-inline-start: auto;
+  inset-inline-end: 18px;
+}
+.landing-faq-list details p {
+  margin: -2px 0 17px 32px;
+}
+.landing-step-list li {
+  padding-inline-start: 0;
+  padding-inline-end: 18px;
+}
+.landing-nav-cta svg,
+.landing-button-primary svg,
+.landing-button-light svg,
+.landing-text-link svg {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .landing-scroll {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+  }
+  .landing-feature-arrow {
+    inset-inline-end: 14px;
+    inset-inline-start: auto;
+  }
+}
+.landing-skip-link {
+  position: absolute;
+  z-index: 100;
+  top: 8px;
+  inset-inline-start: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  transform: translateY(-160%);
+  border-radius: 8px;
+  background: #fffdfa;
+  color: #075b46;
+  font-size: 14px;
+  font-weight: 700;
+}
+.landing-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.landing-support {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 60px;
+  padding: clamp(30px, 5vw, 62px);
+  border: 1px solid rgba(255, 253, 250, 0.2);
+  border-radius: 24px;
+  background: linear-gradient(135deg, #064a3b, #075b46 65%, #0a684f);
+  color: #fffdfa;
+  text-align: center;
+}
+.landing-support::before {
+  position: absolute;
+  inset-inline-end: -75px;
+  inset-block-start: -100px;
+  width: 240px;
+  height: 240px;
+  border: 1px solid rgba(232, 215, 168, 0.24);
+  border-radius: 50%;
+  content: "";
+  animation: support-orbit 18s linear infinite;
+  pointer-events: none;
+}
+.landing-support .landing-eyebrow {
+  color: #e8d7a8;
+}
+.landing-support h2 {
+  max-width: 760px;
+  margin: 15px auto 12px;
+  color: #fffdfa;
+  font:
+    700 clamp(26px, 3.5vw, 42px)/1.2 "Noto Kufi Arabic",
+    sans-serif;
+}
+.landing-support p {
+  max-width: 720px;
+  margin: 0 auto 13px;
+  color: rgba(255, 253, 250, 0.9);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.landing-support .landing-support-methods {
+  color: #e8d7a8;
+  font-size: 13px;
+}
+.landing-support .landing-button {
+  margin-top: 12px;
+}
