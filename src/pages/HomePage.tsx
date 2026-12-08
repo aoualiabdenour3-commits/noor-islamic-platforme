@@ -25,7 +25,7 @@ import {
   WIRD_KEY,
   type WirdState,
 } from "../services/wird";
-import { writeStorage } from "../services/storage";
+import { readStorage, writeStorage } from "../services/storage";
 
 export default function HomePage() {
   const { t, language } = useLanguage();
@@ -36,7 +36,15 @@ export default function HomePage() {
   const [wird, setWird] = useState<WirdState>(readWird);
   const wirdProgress = countWirdProgress(wird);
   const wirdPercent = Math.min(100, Math.round((wirdProgress / wird.goal) * 100));
-  const story = stories[2];
+  const recentStories = readStorage<string[]>("noor.recentStories", []);
+  const story =
+    stories.find((item) => item.id === recentStories[0]) ??
+    stories[2];
+  const learningProgress = readStorage<Record<string, number>>(
+    "noor.learningProgress",
+    {},
+  );
+  const completedLessons = Object.values(learningProgress).filter((value) => value >= 100).length;
   const todayDua = duas[0];
   const date = useMemo(
     () =>
@@ -250,7 +258,12 @@ export default function HomePage() {
           </div>
           <span className="eyebrow">{t("homeStoryReflect")}</span>
           <h3>{story.title}</h3>
-          <p>{story.label}</p>
+          <p>
+            {story.label}
+            {completedLessons > 0
+              ? ` · ${completedLessons} ${language === "ar" ? "درس مكتمل" : "lesson(s) completed"}`
+              : ""}
+          </p>
           <span className="card-action">
             {t("homeReadStory")} <ArrowRight size={15} />
           </span>

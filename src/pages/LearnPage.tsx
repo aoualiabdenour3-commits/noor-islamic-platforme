@@ -4,6 +4,8 @@ import { useSearchParams } from "react-router-dom";
 import { duas, knowledge, stories } from "../data/content";
 import { readStorage, writeStorage } from "../services/storage";
 import { useLanguage } from "../i18n/LanguageContext";
+import { useAuth } from "../contexts/AuthContext";
+import { recordNoorActivity } from "../services/backend/activity";
 
 type LearnTab = "stories" | "duas" | "knowledge";
 
@@ -22,11 +24,42 @@ export default function LearnPage() {
   );
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [quizChecked, setQuizChecked] = useState<Record<string, boolean>>({});
+  const [storyQuery, setStoryQuery] = useState("");
   const { language } = useLanguage();
+  const { user } = useAuth();
+  const visibleStories = stories.filter((story) => {
+    const term = storyQuery.trim().toLowerCase();
+    if (!term) return true;
+    return `${story.title} ${story.label} ${story.intro} ${story.content}`
+      .toLowerCase()
+      .includes(term);
+  });
 
   function selectTab(value: LearnTab) {
     setTab(value);
     setParams(value === "stories" ? {} : { tab: value });
+  }
+
+  function trackStory(storyId: string) {
+    const recent = readStorage<string[]>("noor.recentStories", []);
+    writeStorage(
+      "noor.recentStories",
+      [storyId, ...recent.filter((item) => item !== storyId)].slice(0, 10),
+    );
+  }
+
+  function trackLesson(storyId: string) {
+    const progress = readStorage<Record<string, number>>("noor.learningProgress", {});
+    if (progress[storyId] >= 100) return;
+    writeStorage("noor.learningProgress", { ...progress, [storyId]: 100 });
+    if (user) {
+      void recordNoorActivity("lesson_completed", `lesson:${storyId}`, {
+        lessonId: storyId,
+        completionMethod: "reflection_quiz",
+      }).then(({ error }) => {
+        if (error) console.error("Could not record completed lesson activity.", error.code);
+      });
+    }
   }
 
   return (
@@ -74,13 +107,27 @@ export default function LearnPage() {
       </div>
       {tab === "stories" && (
         <section className="story-grid">
-          {stories.map((story) => {
+          <label className="search-field story-search">
+            <span>{language === "ar" ? "ابحث في القصص" : "Search stories"}</span>
+            <input
+              type="search"
+              value={storyQuery}
+              onChange={(event) => setStoryQuery(event.target.value)}
+              placeholder={
+                language === "ar" ? "ابحث عن نبي أو درس…" : "Search by prophet or lesson…"
+              }
+            />
+          </label>
+          {visibleStories.map((story) => {
             const isExpanded = expanded === story.id;
             return (
               <article className={`story-card ${isExpanded ? "expanded" : ""}`} key={story.id}>
                 <button
                   className="story-card-toggle"
-                  onClick={() => setExpanded(isExpanded ? null : story.id)}
+                  onClick={() => {
+                    if (!isExpanded) trackStory(story.id);
+                    setExpanded(isExpanded ? null : story.id);
+                  }}
                   aria-expanded={isExpanded}
                 >
                   <span className="story-icon" aria-hidden="true">
@@ -140,9 +187,10 @@ export default function LearnPage() {
                         type="button"
                         className="button button--outline"
                         disabled={quizAnswers[story.id] === undefined}
-                        onClick={() =>
-                          setQuizChecked((current) => ({ ...current, [story.id]: true }))
-                        }
+                        onClick={() => {
+                          setQuizChecked((current) => ({ ...current, [story.id]: true }));
+                          if (quizAnswers[story.id] === 0) trackLesson(story.id);
+                        }}
                       >
                         {language === "ar" ? "تحقق" : "Check answer"}
                       </button>
@@ -163,6 +211,11 @@ export default function LearnPage() {
               </article>
             );
           })}
+          {visibleStories.length === 0 && (
+            <div className="empty-panel">
+              {language === "ar" ? "لا توجد قصص مطابقة." : "No matching stories."}
+            </div>
+          )}
           <p className="content-note">
             These are brief summaries of Quranic accounts, not full Seerah narratives. References
             are provided so you can read the original passages.

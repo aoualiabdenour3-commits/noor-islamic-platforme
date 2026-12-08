@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { getTodayPrayerMarks, useApp } from "../contexts/AppContext";
 import { Link } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { syncPrayerPreferences } from "../services/backend";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n";
 import { readStorage, writeStorage } from "../services/storage";
@@ -82,6 +84,7 @@ function getUpdatedTime(value: string, timezone: string): string {
 
 export default function PrayerPage() {
   const { prayerMarks, togglePrayer } = useApp();
+  const { user } = useAuth();
   const { t, language } = useLanguage();
   const [location, setLocation] = useState<PrayerLocation>(getSavedPrayerLocation);
   const [method, setMethod] = useState(getSavedPrayerMethod);
@@ -289,6 +292,10 @@ export default function PrayerPage() {
   useEffect(() => savePrayerLocation(location), [location]);
   useEffect(() => savePrayerMethod(method), [method]);
   useEffect(() => savePrayerAdjustments(adjustments), [adjustments]);
+  useEffect(() => {
+    if (!user) return;
+    void syncPrayerPreferences(user.id, location, method, adjustments);
+  }, [adjustments, location, method, user]);
   useEffect(() => {
     writeStorage("noor.prayerReminderSettings", reminderSettings);
     if (

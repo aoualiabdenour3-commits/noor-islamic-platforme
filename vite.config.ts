@@ -12,4 +12,16 @@ export default defineConfig({
       return html.replaceAll("__SITE_URL__", siteUrl);
     },
   }],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("@supabase") || id.includes("supabase-js")) {
+            return "supabase";
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 });

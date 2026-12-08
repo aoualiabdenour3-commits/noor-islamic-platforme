@@ -46,6 +46,16 @@ const routeMeta: Record<string, RouteMeta> = {
     description: "سياسة خصوصية نور، وبيانات المتصفح ومصادر الخدمات الخارجية.",
     indexable: false,
   },
+  "/auth": {
+    title: "تسجيل الدخول — نور",
+    description: "تسجيل الدخول أو إنشاء حساب في نور.",
+    indexable: false,
+  },
+  "/account": {
+    title: "حسابي — نور",
+    description: "إدارة حساب نور.",
+    indexable: false,
+  },
 };
 
 const englishRouteMeta: Record<string, RouteMeta> = {
@@ -90,12 +100,35 @@ const englishRouteMeta: Record<string, RouteMeta> = {
     description: "How Noor stores local browser data and uses external services.",
     indexable: false,
   },
+  "/auth": {
+    title: "Sign in — Noor",
+    description: "Sign in or create a Noor account.",
+    indexable: false,
+  },
+  "/account": {
+    title: "My account — Noor",
+    description: "Manage your Noor account.",
+    indexable: false,
+  },
 };
 
 function metaFor(pathname: string, language: "ar" | "en"): RouteMeta {
   const normalized = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
   const routes = language === "en" ? englishRouteMeta : routeMeta;
   if (routes[normalized]) return routes[normalized];
+  if (normalized.startsWith("/auth")) {
+    return language === "en"
+      ? {
+          title: "Account authentication — Noor",
+          description: "Noor account authentication.",
+          indexable: false,
+        }
+      : {
+          title: "مصادقة الحساب — نور",
+          description: "مصادقة حساب نور.",
+          indexable: false,
+        };
+  }
   if (/^\/quran\/[^/]+$/.test(normalized)) {
     return language === "en"
       ? {

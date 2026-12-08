@@ -6,9 +6,12 @@ import { fetchReciters } from "../services/quran";
 import type { Reciter } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
 import { Link } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import ActivityHeatmap from "./ActivityHeatmap";
 
 export default function ProfilePage() {
   const { language, t } = useLanguage();
+  const { user } = useAuth();
   const {
     displayName,
     setDisplayName,
@@ -81,7 +84,30 @@ export default function ProfilePage() {
             placeholder={t("profileNamePlaceholder")}
           />
         </label>
+        <Link className="button button--outline account-link" to="/account">
+          {language === "ar" ? "إدارة حساب نور" : "Manage Noor account"}
+        </Link>
       </section>
+      {user ? (
+        <ActivityHeatmap userId={user.id} language={language} />
+      ) : (
+        <section className="activity-heatmap-card activity-login-prompt">
+          <div>
+            <span className="eyebrow">
+              {language === "ar" ? "رحلتك على نور" : "YOUR NOOR JOURNEY"}
+            </span>
+            <h2>{language === "ar" ? "النشاط" : "Activity"}</h2>
+            <p>
+              {language === "ar"
+                ? "ثباتك وتقدمك على نور."
+                : "Your consistency and progress on Noor."}
+            </p>
+            <Link className="button button--outline" to="/auth">
+              {language === "ar" ? "سجّل الدخول لعرض نشاطك" : "Sign in to view your activity"}
+            </Link>
+          </div>
+        </section>
+      )}
       <div className="profile-columns">
         <section className="preferences-card">
           <div className="section-card-heading">

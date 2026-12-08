@@ -13,6 +13,18 @@ import NotFoundPage from "./pages/NotFoundPage";
 import PageMeta from "./components/PageMeta";
 import PrivacyPage from "./pages/PrivacyPage";
 import { LanguageProvider } from "./i18n/LanguageContext";
+import { AuthProvider } from "./contexts/AuthContext";
+import AuthPage from "./pages/AuthPage";
+import AccountPage from "./pages/AccountPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
+import AdminContentPage from "./pages/AdminContentPage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import AdminCategoriesPage from "./pages/AdminCategoriesPage";
+import AdminQuranPage from "./pages/AdminQuranPage";
+import AdminLogsPage from "./pages/AdminLogsPage";
+import AdminActivitiesPage from "./pages/AdminActivitiesPage";
 
 function AppLayout() {
   return (
@@ -31,13 +43,47 @@ function RoutedApp() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/auth/callback" element={<AuthPage />} />
+        <Route path="/auth/:mode" element={<AuthPage />} />
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<HomePage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <HomePage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/quran" element={<QuranPage />} />
           <Route path="/quran/:id" element={<ReaderPage />} />
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/prayer" element={<PrayerPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute>
+                <AccountPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <Outlet />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="content" element={<AdminContentPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="activities" element={<AdminActivitiesPage />} />
+            <Route path="quran" element={<AdminQuranPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="logs" element={<AdminLogsPage />} />
+          </Route>
           <Route path="/recitations" element={<RecitationsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
@@ -49,9 +95,11 @@ function RoutedApp() {
 export default function App() {
   return (
     <LanguageProvider>
-      <BrowserRouter>
-        <RoutedApp />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <RoutedApp />
+        </BrowserRouter>
+      </AuthProvider>
     </LanguageProvider>
   );
 }

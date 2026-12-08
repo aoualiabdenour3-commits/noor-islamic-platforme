@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  startTransition,
   type ReactNode,
 } from "react";
 import { readStorage, writeStorage } from "../services/storage";
@@ -31,8 +32,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       clearDataOnReload.current = false;
     }
     const saved = readStorage<Language>("noor.language", "ar");
-    setLanguage(saved === "en" ? "en" : "ar");
-    setLoaded(true);
+    startTransition(() => {
+      setLanguage(saved === "en" ? "en" : "ar");
+      setLoaded(true);
+    });
   }, []);
 
   useEffect(() => {

@@ -64,10 +64,66 @@ async function mockApis(page: import("@playwright/test").Page) {
   );
 }
 
-test("landing renders without Quran or AlAdhan requests", async ({ page }) => {
+async function mockSupabaseAuth(page: import("@playwright/test").Page) {
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/auth/v1/**", async (route) => {
+    const url = new URL(route.request().url());
+    const now = Math.floor(Date.now() / 1000);
+    if (url.pathname.endsWith("/token")) {
+      return route.fulfill({
+        json: {
+          access_token: "test-access-token",
+          refresh_token: "test-refresh-token",
+          expires_in: 3600,
+          expires_at: now + 3600,
+          token_type: "bearer",
+          user: {
+            id: "00000000-0000-4000-8000-000000000001",
+            aud: "authenticated",
+            role: "authenticated",
+            email: "test@example.com",
+            email_confirmed_at: new Date().toISOString(),
+            app_metadata: { provider: "email", providers: ["email"] },
+            user_metadata: { display_name: "Test User" },
+            created_at: new Date().toISOString(),
+          },
+        },
+      });
+    }
+    if (url.pathname.endsWith("/signup")) {
+      const user = {
+        id: "00000000-0000-4000-8000-000000000001",
+        aud: "authenticated",
+        role: "authenticated",
+        email: "test@example.com",
+        email_confirmed_at: new Date().toISOString(),
+        app_metadata: { provider: "email", providers: ["email"] },
+        user_metadata: { display_name: "Test User" },
+        created_at: new Date().toISOString(),
+      };
+      return route.fulfill({
+        json: {
+          access_token: "test-access-token",
+          refresh_token: "test-refresh-token",
+          expires_in: 3600,
+          expires_at: now + 3600,
+          token_type: "bearer",
+          user,
+        },
+      });
+    }
+    return route.fulfill({ json: {} });
+  });
+}
+
+test("landing prerenders and hydrates without Quran or AlAdhan requests", async ({ page }) => {
   const external: string[] = [];
+  const errors: string[] = [];
   page.on("request", (request) => {
     if (/quran\.com|aladhan\.com/.test(request.url())) external.push(request.url());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -76,6 +132,7 @@ test("landing renders without Quran or AlAdhan requests", async ({ page }) => {
     "https://www.da3amni.com/toji16dz/tip",
   );
   await expect.poll(() => external).toEqual([]);
+  expect(errors).toEqual([]);
 });
 
 test("landing language toggle switches UI direction and language", async ({ page }) => {
@@ -86,11 +143,297 @@ test("landing language toggle switches UI direction and language", async ({ page
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Quran");
 });
 
-test("get started opens the existing dashboard", async ({ page }) => {
+test("unauthenticated dashboard redirects to auth and back home remains available", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/auth$/);
+  await expect(page.getByRole("tab", { name: "تسجيل الدخول" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("link", { name: "العودة إلى الرئيسية" })).toBeVisible();
+  await page.getByRole("link", { name: "العودة إلى الرئيسية" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("auth page switches between sign up and log in", async ({ page }) => {
+  await page.goto("/auth");
+  await page.getByRole("tab", { name: "إنشاء حساب" }).click();
+  await expect(page).toHaveURL(/\/auth\/signup$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("إنشاء حساب");
+  await page.getByRole("tab", { name: "تسجيل الدخول" }).click();
+  await expect(page).toHaveURL(/\/auth$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("تسجيل الدخول");
+});
+
+test("learning stories can be searched without changing tabs", async ({ page }) => {
+  await page.goto("/learn");
+  await page.getByRole("searchbox", { name: "ابحث في القصص" }).fill("يوسف");
+  await expect(page.getByText("النبي يوسف عليه السلام", { exact: true })).toBeVisible();
+  await expect(page.getByText("النبي آدم عليه السلام", { exact: true })).not.toBeVisible();
+});
+
+test("get started opens authentication", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "ابدأ الآن" }).first().click();
+  await expect(page).toHaveURL(/\/auth$/);
+  await expect(page.getByRole("heading", { name: "تسجيل الدخول" })).toBeVisible();
+});
+
+test("login redirects successfully authenticated users to the dashboard", async ({ page }) => {
+  await mockSupabaseAuth(page);
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { name: /السلام عليكم/ })).toBeVisible();
+});
+
+test("sign up redirects successfully authenticated users to the dashboard", async ({ page }) => {
+  await mockSupabaseAuth(page);
+  await page.goto("/auth/signup");
+  await page.getByLabel("الاسم").fill("Test User");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.locator('input[autocomplete="new-password"]').nth(0).fill("Test-password1");
+  await page.locator('input[autocomplete="new-password"]').nth(1).fill("Test-password1");
+  await page.getByRole("button", { name: "إنشاء حساب" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("signup immediately authenticates the user without requesting email verification", async ({
+  page,
+}) => {
+  const authRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/auth/v1/")) authRequests.push(new URL(request.url()).pathname);
+  });
+  await mockSupabaseAuth(page);
+  await page.goto("/auth/signup");
+  await page.getByLabel("الاسم").fill("Test User");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.locator('input[autocomplete="new-password"]').nth(0).fill("Test-password1");
+  await page.locator('input[autocomplete="new-password"]').nth(1).fill("Test-password1");
+  await page.getByRole("button", { name: "إنشاء حساب" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  expect(authRequests).toEqual(["/auth/v1/signup"]);
+});
+
+test("signup reports an error instead of asking for email when no session is returned", async ({
+  page,
+}) => {
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/auth/v1/signup", (route) =>
+    route.fulfill({
+      json: {
+        user: {
+          id: "00000000-0000-4000-8000-000000000001",
+          aud: "authenticated",
+          role: "authenticated",
+          email: "test@example.com",
+          email_confirmed_at: null,
+          app_metadata: { provider: "email", providers: ["email"] },
+          user_metadata: { display_name: "Test User" },
+          created_at: new Date().toISOString(),
+        },
+        session: null,
+      },
+    }),
+  );
+  await page.goto("/auth/signup");
+  await page.getByLabel("الاسم").fill("Test User");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.locator('input[autocomplete="new-password"]').nth(0).fill("Test-password1");
+  await page.locator('input[autocomplete="new-password"]').nth(1).fill("Test-password1");
+  await page.getByRole("button", { name: "إنشاء حساب" }).click();
+  await expect(page).toHaveURL(/\/auth\/signup$/);
+  await expect(page.getByRole("alert")).toContainText("تعذّر تسجيل الدخول تلقائيًا");
+  await expect(page.getByText("تحقّق من بريدك لتأكيد الحساب.")).toHaveCount(0);
+});
+
+test("password recovery sends a reset-link request", async ({ page }) => {
+  const authRequests: { path: string; redirectTo?: string }[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/auth/v1/")) {
+      authRequests.push({
+        path: url.pathname,
+        redirectTo: url.searchParams.get("redirect_to") ?? request.headers()["redirect-to"],
+      });
+    }
+  });
+  await mockSupabaseAuth(page);
+  await page.goto("/auth/reset");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByRole("button", { name: "استعادة كلمة المرور" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "تم إرسال رابط استعادة كلمة المرور إلى بريدك.",
+  );
+  expect(authRequests).toEqual([
+    {
+      path: "/auth/v1/recover",
+      redirectTo: "http://127.0.0.1:4173/auth/callback?mode=recovery",
+    },
+  ]);
+});
+
+test("invalid credentials remain on the sign-in page and show an error", async ({ page }) => {
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/auth/v1/token**", (route) =>
+    route.fulfill({
+      status: 400,
+      json: { code: "invalid_credentials", message: "Invalid login credentials" },
+    }),
+  );
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Wrong-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await expect(page).toHaveURL(/\/auth$/);
+  await expect(page.getByRole("alert")).toBeVisible();
+});
+
+test("authenticated sessions persist across a page reload", async ({ page }) => {
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("logout clears the session and protects authenticated routes", async ({ page }) => {
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/rest/v1/**", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.goto("/account");
+  await page.getByRole("button", { name: "تسجيل الخروج" }).click();
+  await expect(page).toHaveURL(/\/(?:auth)?$/);
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/auth$/);
+});
+
+test("administrator route rejects a regular authenticated user", async ({ page }) => {
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/rest/v1/app_admin_roles**", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("authorized administrator can load the admin dashboard", async ({ page }) => {
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/rest/v1/app_admin_roles**", (route) =>
+    route.fulfill({ json: [{ role: "super_admin" }] }),
+  );
+  await page.route(
+    "https://zeophwedwvebkuclnocg.supabase.co/rest/v1/rpc/admin_dashboard_stats",
+    (route) =>
+      route.fulfill({
+        json: {
+          total_users: 7,
+          published_stories: 3,
+          draft_stories: 1,
+          lessons: 4,
+          categories: 2,
+        },
+      }),
+  );
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "لوحة الإدارة" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "المستخدمون" })).toBeVisible();
+});
+
+test("signed-out profile does not request private activity", async ({ page }) => {
+  const activityRequests: string[] = [];
+  await mockApis(page);
+  page.on("request", (request) => {
+    if (request.url().includes("/rest/v1/user_activity_events")) {
+      activityRequests.push(request.url());
+    }
+  });
+  await page.goto("/profile");
+  await expect(page.getByRole("link", { name: "سجّل الدخول لعرض نشاطك" })).toBeVisible();
+  expect(activityRequests).toEqual([]);
+});
+
+test("profile heatmap loads only the signed-in user's activity", async ({ page }) => {
+  const activityQuery: URL[] = [];
+  const dateParts = new Intl.DateTimeFormat("en", {
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const getPart = (type: string) => dateParts.find((part) => part.type === type)?.value ?? "";
+  const today = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+  const yesterdayDate = new Date(`${today}T00:00:00.000Z`);
+  yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
+  const yesterday = yesterdayDate.toISOString().slice(0, 10);
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/rest/v1/**", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route(
+    "https://zeophwedwvebkuclnocg.supabase.co/rest/v1/user_activity_events**",
+    async (route) => {
+      activityQuery.push(new URL(route.request().url()));
+      return route.fulfill({
+        json: [
+          { activity_date: yesterday, activity_count: 2, activity_score: 4 },
+          { activity_date: today, activity_count: 1, activity_score: 2 },
+        ],
+      });
+    },
+  );
+  await page.route(
+    "https://zeophwedwvebkuclnocg.supabase.co/rest/v1/rpc/get_my_activity_stats",
+    (route) =>
+      route.fulfill({
+        json: [
+          {
+            total_active_days: 5,
+            total_activities: 9,
+            current_streak: 2,
+            longest_streak: 4,
+          },
+        ],
+      }),
+  );
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { name: "النشاط" })).toBeVisible();
+  await expect(page.locator(".activity-stat").nth(0)).toContainText("5");
+  await expect(page.locator(".activity-stat").nth(1)).toContainText("9");
+  await expect(page.locator(".activity-stat").nth(2)).toContainText("2");
+  expect(await page.locator(".activity-weeks .activity-cell").count()).toBeGreaterThanOrEqual(182);
+  await expect.poll(() => activityQuery.length).toBeGreaterThan(0);
+  expect(
+    activityQuery.every(
+      (url) => url.searchParams.get("user_id") === "eq.00000000-0000-4000-8000-000000000001",
+    ),
+  ).toBe(true);
 });
 
 test("Quran and prayer deep links survive refresh", async ({ page }) => {

@@ -14,6 +14,15 @@ import { fetchChapterAudio, fetchChapters } from "../services/quran";
 import { readStorage, writeStorage } from "../services/storage";
 import type { AudioResumeEntry, Chapter, PlayerTrack, VerseBookmark } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
+import { useAuth } from "./AuthContext";
+import {
+  recordNoorActivity,
+  fetchSyncedBookmarks,
+  fetchSyncedReadingProgress,
+  syncBookmark,
+  syncQuranSurahs,
+  syncReadingProgress,
+} from "../services/backend";
 
 type ReadingProgress = { surahId: number; verse: number };
 type PrayerMarks = Record<string, string[]>;
@@ -52,6 +61,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const { language, setLanguage, t } = useLanguage();
+  const { user } = useAuth();
   const translateRef = useRef(t);
   translateRef.current = t;
   const skipInitialPersist = useRef(false);
@@ -88,7 +98,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let active = true;
     fetchChapters()
       .then((data) => {
-        if (active) setChapters(data);
+        if (active) {
+          setChapters(data);
+          if (user) void syncQuranSurahs(data);
+        }
       })
       .catch(() => {
         if (active) setChaptersError(translateRef.current("chaptersLoadError"));
@@ -99,7 +112,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    void fetchSyncedBookmarks(user.id).then(({ data }) => {
+      if (!active || data.length === 0) return;
+      setBookmarks((current) => {
+        const merged = new Map(current.map((item) => [item.key, item]));
+        data.forEach((item) => {
+          const key = `${item.surahId}:${item.ayahNumber}`;
+          if (!merged.has(key)) {
+            const chapter = chapters.find((entry) => entry.id === item.surahId);
+            merged.set(key, {
+              key,
+              arabic: "",
+              translation: "",
+              surahName: chapter?.name_arabic ?? String(item.surahId),
+              collection: item.collection,
+              note: item.note,
+            });
+          }
+        });
+        return [...merged.values()];
+      });
+    });
+    void fetchSyncedReadingProgress(user.id).then(({ data }) => {
+      if (!active || data.length === 0) return;
+      setProgress((current) => {
+        const recent = data[0];
+        if (!recent) return current;
+        return recent.surahId === current.surahId
+          ? { surahId: current.surahId, verse: Math.max(current.verse, recent.ayahNumber) }
+          : { surahId: recent.surahId, verse: recent.ayahNumber };
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [chapters, user]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? "dark" : "light";
@@ -119,30 +171,50 @@ export function AppProvider({ children }: { children: ReactNode }) {
     writeStorage("noor.fontSize", fontSize);
   }, [darkMode, displayName, bookmarks, progress, prayerMarks, favorites, fontSize]);
 
-  const toggleBookmark = useCallback((bookmark: VerseBookmark) => {
-    setBookmarks((current) =>
-      current.some((item) => item.key === bookmark.key)
-        ? current.filter((item) => item.key !== bookmark.key)
-        : [bookmark, ...current],
-    );
-  }, []);
+  const toggleBookmark = useCallback(
+    (bookmark: VerseBookmark) => {
+      const wasSaved = bookmarks.some((item) => item.key === bookmark.key);
+      setBookmarks((current) =>
+        current.some((item) => item.key === bookmark.key)
+          ? current.filter((item) => item.key !== bookmark.key)
+          : [bookmark, ...current],
+      );
+      if (user) void syncBookmark(user.id, bookmark, !wasSaved);
+    },
+    [bookmarks, user],
+  );
 
-  const saveProgress = useCallback((surahId: number, verse: number) => {
-    setProgress({ surahId, verse });
-  }, []);
+  const saveProgress = useCallback(
+    (surahId: number, verse: number) => {
+      setProgress({ surahId, verse });
+      if (user) void syncReadingProgress(user.id, surahId, verse);
+    },
+    [user],
+  );
 
-  const togglePrayer = useCallback((prayer: string) => {
-    const today = getLocalDate(new Date(), getSavedPrayerLocation().timezone);
-    setPrayerMarks((current) => {
-      const currentDay = current[today] ?? [];
-      return {
-        ...current,
-        [today]: currentDay.includes(prayer)
-          ? currentDay.filter((name) => name !== prayer)
-          : [...currentDay, prayer],
-      };
-    });
-  }, []);
+  const togglePrayer = useCallback(
+    (prayer: string) => {
+      const today = getLocalDate(new Date(), getSavedPrayerLocation().timezone);
+      const alreadyCompleted = (prayerMarks[today] ?? []).includes(prayer);
+      setPrayerMarks((current) => {
+        const currentDay = current[today] ?? [];
+        return {
+          ...current,
+          [today]: currentDay.includes(prayer)
+            ? currentDay.filter((name) => name !== prayer)
+            : [...currentDay, prayer],
+        };
+      });
+      if (!alreadyCompleted && user && prayers.some((name) => name === prayer)) {
+        void recordNoorActivity("prayer_completed", `prayer:${prayer}`, { prayer }).then(
+          ({ error }) => {
+            if (error) console.error("Could not record completed prayer activity.", error.code);
+          },
+        );
+      }
+    },
+    [prayerMarks, user],
+  );
 
   const toggleFavorite = useCallback((reciterId: number) => {
     setFavorites((current) =>

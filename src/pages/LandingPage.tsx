@@ -1,12 +1,11 @@
-import { lazy, Suspense } from "react";
 import { ArrowLeft, BookOpen, Headphones, MoonStar, Sparkles, Sprout } from "lucide-react";
 import { Link } from "react-router-dom";
 import LandingPreview from "../components/LandingPreview";
 import LanguageToggle from "../components/LanguageToggle";
+import TopoBackground from "../components/TopoBackground";
 import { useLanguage } from "../i18n/LanguageContext";
 import { getFaq } from "../i18n";
 
-const TopoBackground = lazy(() => import("../components/TopoBackground"));
 const landingPointerEnabled =
   typeof window !== "undefined" &&
   typeof navigator !== "undefined" &&
@@ -305,15 +304,13 @@ export default function LandingPage() {
     </div>
   );
   return (
-    <Suspense fallback={<div className="landing-topo-surface">{content}</div>}>
-      <TopoBackground
-        className="landing-topo-surface"
-        speed={0.45}
-        labels={false}
-        interactive={landingPointerEnabled}
-      >
-        {content}
-      </TopoBackground>
-    </Suspense>
+    <TopoBackground
+      className="landing-topo-surface"
+      speed={0.45}
+      labels={false}
+      interactive={landingPointerEnabled}
+    >
+      {content}
+    </TopoBackground>
   );
 }

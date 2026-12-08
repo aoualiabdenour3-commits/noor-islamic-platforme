@@ -1,0 +1,33 @@
+project_id = "noor-app"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = [
+  "http://localhost:5173/auth/callback",
+  "http://localhost:5173/auth/callback?mode=recovery",
+]
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[auth.email.notification.password_changed]
+enabled = false
+
+[auth.email.notification.email_changed]
+enabled = false
+
+[auth.email.notification.phone_changed]
+enabled = false
+
+[auth.email.notification.mfa_factor_enrolled]
+enabled = false
+
+[auth.email.notification.mfa_factor_unenrolled]
+enabled = false
+
+[auth.email.notification.identity_linked]
+enabled = false
+
+[auth.email.notification.identity_unlinked]
+enabled = false

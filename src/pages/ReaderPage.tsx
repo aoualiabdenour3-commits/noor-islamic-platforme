@@ -4,16 +4,19 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import PageFlip from "../components/PageFlip";
 import { useApp } from "../contexts/AppContext";
 import type { Verse } from "../types";
-import { markWirdItem, readWird } from "../services/wird";
 import { isChapterOffline } from "../services/quranOffline";
 import { cleanTranslation, fetchChapterVerses } from "../services/quran";
 import { readStorage, writeStorage } from "../services/storage";
+import { useAuth } from "../contexts/AuthContext";
+import { recordNoorActivity } from "../services/backend/activity";
+import { countWirdProgress, markWirdItem as addWirdItem, readWird } from "../services/wird";
 
 export default function ReaderPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const surahId = Number(id);
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { chapters, bookmarks, toggleBookmark, progress, saveProgress, fontSize, setFontSize } =
     useApp();
   const [verses, setVerses] = useState<Verse[]>([]);
@@ -246,14 +249,34 @@ export default function ReaderPage() {
         onPageChange={(pageIndex) => {
           const currentPage = mushafPages[Math.min(pageIndex, mushafPages.length - 1)];
           if (currentPage?.[1][0]) {
-            saveProgress(surahId, currentPage[1][0].verse_number);
+            const firstVerse = currentPage[1][0].verse_number;
+            saveProgress(surahId, firstVerse);
+            if (user && firstVerse > requestedVerse) {
+              void recordNoorActivity("quran_reading", `surah:${surahId}`, {
+                surahId,
+              }).then(({ error: activityError }) => {
+                if (activityError)
+                  console.error("Could not record Quran reading activity.", activityError.code);
+              });
+            }
+            const markWirdProgress = (item: string) => {
+              const state = readWird();
+              const previousCount = countWirdProgress(state);
+              const updated = addWirdItem(state, item);
+              if (user && previousCount < state.goal && countWirdProgress(updated) >= state.goal) {
+                void recordNoorActivity("quran_goal", "daily-goal-completed", {
+                  unit: state.unit,
+                }).then(({ error: activityError }) => {
+                  if (activityError)
+                    console.error("Could not record Quran goal activity.", activityError.code);
+                });
+              }
+            };
             const state = readWird();
             if (state.unit === "pages") {
-              markWirdItem(state, `page:${surahId}:${currentPage[0]}`);
+              markWirdProgress(`page:${surahId}:${currentPage[0]}`);
             } else {
-              currentPage[1].forEach((verse) =>
-                markWirdItem(readWird(), `verse:${verse.verse_key}`),
-              );
+              currentPage[1].forEach((verse) => markWirdProgress(`verse:${verse.verse_key}`));
             }
           }
         }}
