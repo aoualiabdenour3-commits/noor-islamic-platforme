@@ -139,6 +139,9 @@ const en = {
   privacyReaderTheme: "Quran reader theme",
   privacyReminderSettings: "Prayer reminder preferences and sent reminders",
   privacyAdhkarProgress: "Local adhkar counters",
+  privacyAdhkarDailyProgress: "Daily adhkar repetition counts and completion marks",
+  privacyAdhkarFavorites: "Adhkar and dua favorites",
+  privacyLearningReflectionResults: "Saved answers to learning reflections",
   privacyOfflineContent:
     "For offline reading, text data for the last five opened Surahs may be stored in this device's IndexedDB. The service worker also temporarily caches core app files.",
   privacyDataControl:

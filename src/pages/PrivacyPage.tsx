@@ -25,6 +25,9 @@ const storedItems: Array<{ key: string; label: TranslationKey }> = [
   { key: "noor.prayerReminderSettings", label: "privacyReminderSettings" },
   { key: "noor.prayerReminded", label: "privacyReminderSettings" },
   { key: "noor.adhkarProgress", label: "privacyAdhkarProgress" },
+  { key: "noor.adhkarDailyProgress", label: "privacyAdhkarDailyProgress" },
+  { key: "noor.adhkarFavorites", label: "privacyAdhkarFavorites" },
+  { key: "noor.learningReflectionResults", label: "privacyLearningReflectionResults" },
 ];
 
 export default function PrivacyPage() {

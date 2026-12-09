@@ -389,6 +389,32 @@ test("learning stories can be searched without changing tabs", async ({ page }) 
   await expect(page.getByText("النبي آدم عليه السلام", { exact: true })).not.toBeVisible();
 });
 
+test("adhkar favorites, daily counters, completion, and reflection review persist locally", async ({
+  page,
+}) => {
+  await page.goto("/learn?tab=duas");
+  await page.getByRole("button", { name: "الطعام", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "قبل الطعام" })).toBeVisible();
+  const beforeFoodCard = page.locator(".dua-list-card").filter({
+    has: page.getByRole("heading", { name: "قبل الطعام" }),
+  });
+  await page.getByRole("button", { name: "زيادة عداد اليوم لـ قبل الطعام" }).click();
+  await page.getByRole("button", { name: "إضافة قبل الطعام إلى المفضلة" }).click();
+  await beforeFoodCard.getByRole("button", { name: "تم اليوم", exact: true }).click();
+  await page.reload();
+  await expect(page.getByText("1 مكتمل اليوم · 1 تكرار اليوم")).toBeVisible();
+  await page.getByRole("button", { name: "المفضلة", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "قبل الطعام" })).toBeVisible();
+
+  await page.goto("/learn");
+  await page.getByRole("radio", { name: /الاستكبار يمنع التوبة/ }).check();
+  await page.getByRole("button", { name: "تحقق" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "مراجعة 1 إجابة" }).click();
+  await expect(page.getByRole("radio", { name: /الاستكبار يمنع التوبة/ })).toBeChecked();
+  await expect(page.getByText("راجع خلاصة الدرس والمصدر.")).toBeVisible();
+});
+
 test("get started opens authentication", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "ابدأ الآن" }).first().click();

@@ -133,6 +133,9 @@ const ar = {
   privacyReaderTheme: "مظهر قارئ القرآن",
   privacyReminderSettings: "إعدادات تذكير الصلاة ومواعيده التي أُرسلت",
   privacyAdhkarProgress: "عدادات الأذكار المحلية",
+  privacyAdhkarDailyProgress: "عدادات تكرار الأذكار وعلامات إتمامها اليومية",
+  privacyAdhkarFavorites: "الأذكار والأدعية المفضلة",
+  privacyLearningReflectionResults: "الإجابات المحفوظة للتأملات التعليمية",
   privacyOfflineContent:
     "لإتاحة القراءة دون اتصال، قد تُخزّن بيانات نصية لآخر خمس سور في IndexedDB على هذا الجهاز. ويخزّن عامل الخدمة ملفات التطبيق الأساسية مؤقتًا.",
   privacyDataControl: "يمكنك حذف كل مفاتيح نور من صفحة ملفك عبر زر مسح البيانات.",

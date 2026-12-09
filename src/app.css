@@ -1750,6 +1750,17 @@ button:disabled {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.dua-search,
+.dua-status,
+.adhkar-daily-summary {
+  grid-column: 1 / -1;
+}
+.dua-status,
+.adhkar-daily-summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
 .dua-list-card {
   min-height: 180px;
   border: 1px solid var(--line);
@@ -1774,11 +1785,60 @@ button:disabled {
   font-weight: 800;
 }
 .dua-list-top h2 {
+  flex: 1;
   margin: 0;
   font:
     700 13px "Noto Kufi Arabic",
     sans-serif;
   color: var(--ink);
+}
+.dua-favorite {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+}
+.dua-favorite.is-saved {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.dua-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+.dua-actions .button {
+  min-height: 40px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.75rem;
+}
+.dua-actions .dua-complete.is-complete {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
+.learning-reflection-summary {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.learning-reflection-summary p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 .dua-list-arabic {
   margin: 14px 0 8px;
