@@ -31,3 +31,6 @@ enabled = false
 
 [auth.email.notification.identity_unlinked]
 enabled = false
+
+[functions.welcome-email]
+verify_jwt = true

@@ -41,7 +41,8 @@ export async function signUpWithPassword(
   preferredLanguage: "ar" | "en" = "ar",
 ): Promise<AuthResult<{ user: User | null; session: Session | null }>> {
   try {
-    const result = await requireSupabase().auth.signUp({
+    const client = requireSupabase();
+    const result = await client.auth.signUp({
       email,
       password,
       options: {
@@ -52,6 +53,20 @@ export async function signUpWithPassword(
       },
     });
     if (result.error) return { data: null, error: toBackendError(result.error) };
+    if (result.data.session) {
+      try {
+        void client.functions
+          .invoke("welcome-email", { body: {} })
+          .then(({ error }) => {
+            if (error) console.error("Welcome email request failed", error.message);
+          })
+          .catch((error: unknown) => {
+            console.error("Welcome email request failed", error);
+          });
+      } catch (error) {
+        console.error("Welcome email request failed", error);
+      }
+    }
     return { data: result.data, error: null };
   } catch (error) {
     return { data: null, error: toBackendError(error) };

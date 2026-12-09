@@ -61,8 +61,9 @@ For the hosted project, apply these settings in Supabase Dashboard > Authenticat
 1. Enable Email provider.
 2. Disable **Confirm email** (`mailer_autoconfirm=true`) so registration
    immediately authenticates users.
-3. Keep password recovery enabled; password reset is the only email request
-   initiated by the application, using Supabase's one-time recovery token.
+3. Keep password recovery enabled; password reset continues to use Supabase's
+   one-time recovery token. Welcome messages are sent separately by the
+   `welcome-email` Edge Function after signup succeeds.
 4. Disable other automatic auth email notifications, including password-change
    notifications. Set all `mailer_notifications_*_enabled` settings to `false`
    for password changed, email changed, phone changed, MFA factor enrolled or
@@ -74,8 +75,9 @@ For the hosted project, apply these settings in Supabase Dashboard > Authenticat
    - Production Netlify URL + `/auth/callback`
 6. Add the password-reset redirect using the same callback URL with
    `?mode=recovery`.
-7. Configure a verified SMTP provider for password recovery only and confirm
-   Site URL uses the production Netlify origin.
+7. Configure a verified SMTP provider for password recovery and confirm Site
+   URL uses the production origin. Configure the Resend secrets for the
+   `welcome-email` Edge Function as documented in [`supabase/README.md`](supabase/README.md).
 8. Apply Stage 03 migrations before testing profile/database synchronization.
 
 The hosted project's Auth settings are not changed by SQL migrations or by the

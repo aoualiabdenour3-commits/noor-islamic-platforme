@@ -9,8 +9,9 @@ Email confirmation and password-recovery behavior are Auth configuration, not
 database migrations. Local Supabase uses `config.toml`; hosted-project settings
 must be applied in the Supabase Dashboard. See [`../AUTH_STAGE04.md`](../AUTH_STAGE04.md)
 for the required no-confirmation setup and email-notification restrictions.
-The local config turns off confirmation and all security-notification emails;
-the application calls the recovery-email endpoint only from Forgot Password.
+The local config turns off confirmation and all security-notification emails.
+The application sends password-recovery requests through Supabase Auth and
+invokes a separate welcome-email Edge Function only after successful signup.
 
 The public publishable key cannot create database objects or seed protected
 tables. Use the Supabase Dashboard SQL Editor or an authenticated Supabase CLI
@@ -50,6 +51,7 @@ variable. Use it only in a trusted migration or Edge Function environment.
 12. `202612080012_content_management.sql`
 13. `202612080013_user_activity_heatmap.sql`
 14. `202612080014_profile_avatars.sql`
+15. `202612090001_welcome_email.sql`
 
 Stage 05, Stage 07, and Stage 08 database checks are in
 `tests/security_checks.sql`.
@@ -115,3 +117,27 @@ authenticated user's existing `profiles.account_settings` JSON object. Apply
 `202612080014_profile_avatars.sql` to enable the owner-authenticated save RPC;
 profile row-level security continues to restrict access to the current user.
 Guest-mode avatars are saved only in that browser's local storage.
+
+## Welcome emails
+
+The welcome email is sent by the authenticated `welcome-email` Edge Function
+using Resend. It is requested only after signup returns a session; the request
+runs independently of dashboard navigation. A private database record and
+Resend idempotency key prevent duplicate welcome emails for an account.
+Password-reset emails continue through Supabase Auth and are unaffected.
+
+Before deploying, verify a sender domain in Resend, then configure these
+Edge Function secrets (replace the example values):
+
+```bash
+npx supabase secrets set \
+  RESEND_API_KEY=re_your_server_side_key \
+  WELCOME_EMAIL_FROM='Noor <welcome@your-verified-domain>' \
+  WELCOME_EMAIL_APP_URL='https://your-noor-site.example'
+npx supabase functions deploy welcome-email
+```
+
+Never use a `VITE_` variable for `RESEND_API_KEY`. The Edge Function checks
+the current Supabase user and email, chooses Arabic or English from signup
+metadata, and records the provider result. Actual delivery requires the
+function to be deployed and its sender domain and secrets to be configured.

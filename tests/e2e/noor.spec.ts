@@ -182,12 +182,19 @@ test("get started opens authentication", async ({ page }) => {
 });
 
 test("login redirects successfully authenticated users to the dashboard", async ({ page }) => {
+  const welcomeRequests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.endsWith("/functions/v1/welcome-email")) {
+      welcomeRequests.push(request.url());
+    }
+  });
   await mockSupabaseAuth(page);
   await page.goto("/auth");
   await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
   await page.getByLabel("كلمة المرور").fill("Test-password1");
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  expect(welcomeRequests).toEqual([]);
 });
 
 test("sign up redirects successfully authenticated users to the dashboard", async ({ page }) => {
@@ -205,9 +212,17 @@ test("signup immediately authenticates the user without requesting email verific
   page,
 }) => {
   const authRequests: string[] = [];
+  const welcomeRequests: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/auth/v1/")) authRequests.push(new URL(request.url()).pathname);
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/auth/v1/")) authRequests.push(url.pathname);
+    if (url.pathname.endsWith("/functions/v1/welcome-email")) {
+      welcomeRequests.push(request.headers()["authorization"] ?? "");
+    }
   });
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/functions/v1/welcome-email", (route) =>
+    route.fulfill({ json: { sent: true } }),
+  );
   await mockSupabaseAuth(page);
   await page.goto("/auth/signup");
   await page.getByLabel("الاسم").fill("Test User");
@@ -217,11 +232,19 @@ test("signup immediately authenticates the user without requesting email verific
   await page.getByRole("button", { name: "إنشاء حساب" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   expect(authRequests).toEqual(["/auth/v1/signup"]);
+  await expect.poll(() => welcomeRequests.length).toBe(1);
+  expect(welcomeRequests).toEqual(["Bearer test-access-token"]);
 });
 
 test("signup reports an error instead of asking for email when no session is returned", async ({
   page,
 }) => {
+  const welcomeRequests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.endsWith("/functions/v1/welcome-email")) {
+      welcomeRequests.push(request.url());
+    }
+  });
   await mockSupabaseAuth(page);
   await page.route("https://zeophwedwvebkuclnocg.supabase.co/auth/v1/signup", (route) =>
     route.fulfill({
@@ -249,6 +272,7 @@ test("signup reports an error instead of asking for email when no session is ret
   await expect(page).toHaveURL(/\/auth\/signup$/);
   await expect(page.getByRole("alert")).toContainText("تعذّر تسجيل الدخول تلقائيًا");
   await expect(page.getByText("تحقّق من بريدك لتأكيد الحساب.")).toHaveCount(0);
+  expect(welcomeRequests).toEqual([]);
 });
 
 test("password recovery sends a reset-link request", async ({ page }) => {

@@ -177,6 +177,20 @@ begin
     raise exception 'Avatar saves must be restricted to authenticated users';
   end if;
 
+  if has_table_privilege('anon', 'public.welcome_email_deliveries', 'SELECT')
+    or has_table_privilege('authenticated', 'public.welcome_email_deliveries', 'SELECT')
+    or has_table_privilege('anon', 'public.welcome_email_deliveries', 'INSERT')
+    or has_table_privilege('authenticated', 'public.welcome_email_deliveries', 'INSERT')
+    or has_function_privilege('anon', 'public.claim_welcome_email(uuid)', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.claim_welcome_email(uuid)', 'EXECUTE')
+    or not has_function_privilege(
+      'service_role',
+      'public.claim_welcome_email(uuid)',
+      'EXECUTE'
+    ) then
+    raise exception 'Welcome email delivery records must be service-role only';
+  end if;
+
   if has_function_privilege('anon', 'public.admin_save_activity(uuid,uuid,text,integer,jsonb)', 'EXECUTE')
     or has_function_privilege('anon', 'public.admin_set_activity_status(uuid,text,text)', 'EXECUTE')
     or has_function_privilege('anon', 'public.admin_set_content_category(text,uuid,uuid)', 'EXECUTE') then
