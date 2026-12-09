@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownRight,
   ArrowRight,
+  Bookmark,
+  BookmarkCheck,
   BookOpen,
   Check,
   ChevronRight,
@@ -15,8 +17,12 @@ import { Link } from "react-router-dom";
 import { duas, prayers, stories } from "../data/content";
 import { getTodayPrayerMarks, useApp } from "../contexts/AppContext";
 import { getSavedPrayerLocation } from "../services/prayer";
-import { fetchChapterVerses } from "../services/quran";
-import type { Verse } from "../types";
+import {
+  fetchDailyVerse,
+  getDailyVerseTranslation,
+  getLocalDateKey,
+  type DailyVerseResult,
+} from "../services/dailyVerse";
 import { useLanguage } from "../i18n/LanguageContext";
 import {
   countWirdProgress,
@@ -26,49 +32,82 @@ import {
   type WirdState,
 } from "../services/wird";
 import { readStorage, writeStorage } from "../services/storage";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function HomePage() {
   const { t, language } = useLanguage();
-  const { displayName, progress, chapters, prayerMarks } = useApp();
+  const {
+    displayName,
+    progress,
+    chapters,
+    chaptersError,
+    prayerMarks,
+    bookmarks,
+    toggleBookmark,
+  } = useApp();
+  const { user } = useAuth();
   const prayerLocation = getSavedPrayerLocation();
-  const [dailyVerse, setDailyVerse] = useState<Verse | null>(null);
-  const [verseError, setVerseError] = useState(false);
+  const [dailyVerse, setDailyVerse] = useState<DailyVerseResult | null>(null);
+  const [dailyDate, setDailyDate] = useState(getLocalDateKey);
   const [wird, setWird] = useState<WirdState>(readWird);
   const wirdProgress = countWirdProgress(wird);
   const wirdPercent = Math.min(100, Math.round((wirdProgress / wird.goal) * 100));
   const recentStories = readStorage<string[]>("noor.recentStories", []);
-  const story =
-    stories.find((item) => item.id === recentStories[0]) ??
-    stories[2];
-  const learningProgress = readStorage<Record<string, number>>(
-    "noor.learningProgress",
-    {},
-  );
+  const story = stories.find((item) => item.id === recentStories[0]) ?? stories[2];
+  const learningProgress = readStorage<Record<string, number>>("noor.learningProgress", {});
   const completedLessons = Object.values(learningProgress).filter((value) => value >= 100).length;
   const todayDua = duas[0];
   const date = useMemo(
     () =>
       new Intl.DateTimeFormat(language, { weekday: "long", month: "long", day: "numeric" }).format(
-        new Date(),
+        new Date(`${dailyDate}T12:00:00`),
       ),
-    [language],
+    [dailyDate, language],
   );
   const continueSurah = chapters.find((chapter) => chapter.id === progress.surahId);
   const completedPrayers = getTodayPrayerMarks(prayerMarks).length;
+  const verseIsBookmarked = dailyVerse
+    ? bookmarks.some((bookmark) => bookmark.key === dailyVerse.verse.verse_key)
+    : false;
 
   useEffect(() => {
+    let timer: number;
+    const updateDate = () => {
+      const currentDate = getLocalDateKey();
+      setDailyDate((previousDate) => (previousDate === currentDate ? previousDate : currentDate));
+    };
+    const scheduleNextDay = () => {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = window.setTimeout(() => {
+        updateDate();
+        scheduleNextDay();
+      }, Math.max(1000, nextMidnight.getTime() - now.getTime() + 100));
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") updateDate();
+    };
+
+    scheduleNextDay();
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (chapters.length === 0 && !chaptersError) return;
     let active = true;
-    fetchChapterVerses(94)
-      .then((verses) => {
-        if (active) setDailyVerse(verses.find((verse) => verse.verse_number === 5) ?? null);
-      })
-      .catch(() => {
-        if (active) setVerseError(true);
+    setDailyVerse(null);
+    void fetchDailyVerse(chapters, dailyDate)
+      .then((result) => {
+        if (active) setDailyVerse(result);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [chapters, chaptersError, dailyDate]);
 
   return (
     <div className="page home-page">
@@ -98,20 +137,55 @@ export default function HomePage() {
           </span>
           {dailyVerse ? (
             <>
+            <div key={dailyVerse.date} className="daily-verse-content">
               <p className="hero-arabic" lang="ar" dir="rtl">
-                {dailyVerse.text_uthmani}
+                {dailyVerse.verse.text_uthmani}
               </p>
-              <p className="hero-translation">{t("homeVerseCompanion")}</p>
-              <span className="hero-reference">سورة الشرح · 94:{dailyVerse.verse_number}</span>
-            </>
-          ) : verseError ? (
-            <p className="hero-translation">{t("homeVerseError")}</p>
+              <p className="hero-translation" lang="en" dir="ltr">
+                {getDailyVerseTranslation(dailyVerse.verse)}
+              </p>
+              <span className="hero-reference">
+                {t("homeSurahReference")
+                  .replace("{name}", language === "ar" ? dailyVerse.surahNameArabic : dailyVerse.surahNameEnglish)
+                  .replace("{chapter}", String(dailyVerse.chapterId))
+                  .replace("{verse}", String(dailyVerse.verseNumber))}
+              </span>
+              {dailyVerse.isFallback && (
+                <span className="hero-fallback" role="status">
+                  {t("homeVerseFallback")}
+                </span>
+              )}
+            </div>
           ) : (
             <div className="skeleton-line" />
           )}
-          <Link className="hero-link" to="/quran/94">
-            {t("homeReadQuran")} <ArrowRight size={15} />
+          <div className="hero-actions">
+          <Link
+            className="hero-link"
+            to={dailyVerse ? `/quran/${dailyVerse.chapterId}?verse=${dailyVerse.verseNumber}` : "/quran"}
+          >
+            {t("homeReadSurah")} <ArrowRight size={15} />
           </Link>
+          {user && dailyVerse && (
+            <button
+              type="button"
+              className={`hero-bookmark${verseIsBookmarked ? " is-saved" : ""}`}
+              aria-label={verseIsBookmarked ? t("homeVerseUnbookmark") : t("homeVerseBookmark")}
+              aria-pressed={verseIsBookmarked}
+              onClick={() =>
+                toggleBookmark({
+                  key: dailyVerse.verse.verse_key,
+                  arabic: dailyVerse.verse.text_uthmani,
+                  translation: getDailyVerseTranslation(dailyVerse.verse),
+                  surahName: dailyVerse.surahNameArabic,
+                })
+              }
+            >
+              {verseIsBookmarked ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
+              <span>{verseIsBookmarked ? t("homeVerseBookmarked") : t("homeVerseBookmark")}</span>
+            </button>
+          )}
+          </div>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="art-sun" />
@@ -124,6 +198,38 @@ export default function HomePage() {
           <span className="art-star art-star--one">✧</span>
           <span className="art-star art-star--two">✦</span>
         </div>
+      </section>
+
+      <section className="continue-reading-section">
+        <div className="home-section-heading continue-reading-heading">
+          <div>
+            <span className="eyebrow">{t("homeContinue")}</span>
+            <h2>{t("homeContinueReading")}</h2>
+          </div>
+          <Link className="text-link" to={`/quran/${progress.surahId}`}>
+            {t("homeContinueReading")} <ArrowRight size={15} />
+          </Link>
+        </div>
+        <Link to={`/quran/${progress.surahId}`} className="feature-card continue-card">
+          <div className="card-icon card-icon--green">
+            <BookOpen size={19} />
+          </div>
+          <div className="continue-card-copy">
+            <span className="eyebrow">{t("homeContinue")}</span>
+            <h3>{continueSurah?.name_arabic ?? t("homeContinueReading")}</h3>
+            <p>{t("homeCurrentVerse").replace("{verse}", String(progress.verse))}</p>
+            <div className="reading-progress">
+              <span
+                style={{
+                  width: `${Math.min(100, Math.round((progress.verse / (continueSurah?.verses_count ?? 1)) * 100))}%`,
+                }}
+              />
+            </div>
+          </div>
+          <span className="card-action">
+            {t("homeContinueReading")} <ArrowRight size={15} />
+          </span>
+        </Link>
       </section>
 
       <div className="home-section-heading">
@@ -197,77 +303,67 @@ export default function HomePage() {
           </select>
         </label>
       </section>
-      <section className="dashboard-grid">
-        <Link to={`/quran/${progress.surahId}`} className="feature-card continue-card">
-          <div className="card-icon card-icon--green">
-            <BookOpen size={19} />
+      <section className="home-explore-section">
+        <div className="home-section-heading home-explore-heading">
+          <div>
+            <span className="eyebrow">{t("homeForYou")}</span>
+            <h2>{t("homeExploreSections")}</h2>
           </div>
-          <span className="eyebrow">{t("homeContinue")}</span>
-          <h3>{continueSurah?.name_arabic ?? t("homeContinueReading")}</h3>
-          <p>الآية {progress.verse}</p>
-          <div className="reading-progress">
-            <span
-              style={{
-                width: `${Math.min(100, Math.round((progress.verse / (continueSurah?.verses_count ?? 1)) * 100))}%`,
-              }}
-            />
-          </div>
-          <span className="card-action">
-            {t("homeContinueReading")} <ArrowRight size={15} />
-          </span>
-        </Link>
-        <Link to="/prayer" className="feature-card prayer-preview">
-          <div className="card-topline">
-            <div className="card-icon card-icon--gold">
-              <MoonStar size={19} />
+        </div>
+        <div className="dashboard-grid">
+          <Link to="/prayer" className="feature-card prayer-preview">
+            <div className="card-topline">
+              <div className="card-icon card-icon--gold">
+                <MoonStar size={19} />
+              </div>
+              <span className="demo-pill">{t("homePrayerByLocation")}</span>
             </div>
-            <span className="demo-pill">{t("homePrayerByLocation")}</span>
-          </div>
-          <span className="eyebrow">{t("homeYourPrayers")}</span>
-          <h3>{t("homeTodayOfFive").replace("{count}", String(completedPrayers))}</h3>
-          <div className="prayer-mini-row">
-            {prayers.map((name) => (
-              <span key={name}>
-                {language === "ar"
-                  ? { Fajr: "ف", Dhuhr: "ظ", Asr: "ع", Maghrib: "م", Isha: "ع" }[name]
-                  : name[0]}
-              </span>
-            ))}
-          </div>
-          <p>AlAdhan · {prayerLocation.name}</p>
-        </Link>
-        <Link to="/recitations" className="feature-card recitation-card">
-          <div className="card-icon card-icon--cream">
-            <Headphones size={19} />
-          </div>
-          <span className="eyebrow">{t("homeAudioMoment")}</span>
-          <h3>{t("homeAudioMoment")}</h3>
-          <p>{t("homeExploreReciters")}</p>
-          <span className="card-action">
-            {t("homeBrowseRecitations")} <ArrowRight size={15} />
-          </span>
-        </Link>
-        <Link to="/learn" className="feature-card learn-preview">
-          <div className="card-topline">
-            <div className="card-icon card-icon--peach">
-              <Heart size={19} />
+            <span className="eyebrow">{t("homeYourPrayers")}</span>
+            <h3>{t("homeTodayOfFive").replace("{count}", String(completedPrayers))}</h3>
+            <div className="prayer-mini-row">
+              {prayers.map((name) => (
+                <span key={name}>
+                  {language === "ar"
+                    ? { Fajr: "ف", Dhuhr: "ظ", Asr: "ع", Maghrib: "م", Isha: "ع" }[name]
+                    : name[0]}
+                </span>
+              ))}
             </div>
-            <span className="read-time">
-              <Clock3 size={13} /> {story.minutes} دقائق
+            <p>AlAdhan · {prayerLocation.name}</p>
+          </Link>
+          <Link to="/recitations" className="feature-card recitation-card">
+            <div className="card-icon card-icon--cream">
+              <Headphones size={19} />
+            </div>
+            <span className="eyebrow">{t("homeAudioMoment")}</span>
+            <h3>{t("homeAudioMoment")}</h3>
+            <p>{t("homeExploreReciters")}</p>
+            <span className="card-action">
+              {t("homeBrowseRecitations")} <ArrowRight size={15} />
             </span>
-          </div>
-          <span className="eyebrow">{t("homeStoryReflect")}</span>
-          <h3>{story.title}</h3>
-          <p>
-            {story.label}
-            {completedLessons > 0
-              ? ` · ${completedLessons} ${language === "ar" ? "درس مكتمل" : "lesson(s) completed"}`
-              : ""}
-          </p>
-          <span className="card-action">
-            {t("homeReadStory")} <ArrowRight size={15} />
-          </span>
-        </Link>
+          </Link>
+          <Link to="/learn" className="feature-card learn-preview">
+            <div className="card-topline">
+              <div className="card-icon card-icon--peach">
+                <Heart size={19} />
+              </div>
+              <span className="read-time">
+                <Clock3 size={13} /> {story.minutes} دقائق
+              </span>
+            </div>
+            <span className="eyebrow">{t("homeStoryReflect")}</span>
+            <h3>{story.title}</h3>
+            <p>
+              {story.label}
+              {completedLessons > 0
+                ? ` · ${completedLessons} ${language === "ar" ? "درس مكتمل" : "lesson(s) completed"}`
+                : ""}
+            </p>
+            <span className="card-action">
+              {t("homeReadStory")} <ArrowRight size={15} />
+            </span>
+          </Link>
+        </div>
       </section>
 
       <section className="home-bottom-grid">

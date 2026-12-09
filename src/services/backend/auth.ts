@@ -56,7 +56,10 @@ export async function signUpWithPassword(
     if (result.data.session) {
       try {
         void client.functions
-          .invoke("welcome-email", { body: {} })
+          .invoke("welcome-email", {
+            body: {},
+            headers: { Authorization: `Bearer ${result.data.session.access_token}` },
+          })
           .then(({ error }) => {
             if (error) console.error("Welcome email request failed", error.message);
           })

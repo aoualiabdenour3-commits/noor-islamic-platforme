@@ -157,6 +157,53 @@ test("unauthenticated dashboard redirects to auth and back home remains availabl
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("home dashboard preserves its reading, prayer, audio, learning, and progress features", async ({
+  page,
+}) => {
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/rest/v1/**", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.addInitScript(() => {
+    localStorage.setItem("noor.displayName", "Amina");
+    localStorage.setItem("noor.progress", JSON.stringify({ surahId: 94, verse: 5 }));
+    localStorage.setItem("noor.learningProgress", JSON.stringify({ lesson1: 100 }));
+  });
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Amina");
+  await expect(page.getByText("آية اليوم")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "تابع القراءة" })).toBeVisible();
+  await expect(page.getByText("الآية 5")).toBeVisible();
+  await expect(page.getByText("صلواتك")).toBeVisible();
+  await expect(page.getByText("صوت لكل لحظة")).toBeVisible();
+  await expect(page.getByText("قصة للتأمل")).toBeVisible();
+  await expect(page.getByText("1 درس مكتمل")).toBeVisible();
+  await expect(page.getByRole("link", { name: "جميع الأدعية" })).toHaveAttribute(
+    "href",
+    "/learn?tab=duas",
+  );
+  await expect(page.getByLabel("الهدف اليومي")).toBeVisible();
+  await expect(page.getByLabel("وحدة الورد")).toBeVisible();
+
+  await page.getByLabel("الهدف اليومي").fill("12");
+  await expect(page.getByLabel("الهدف اليومي")).toHaveValue("12");
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("noor.wird") ?? "{}").goal))
+    .toBe(12);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      page.locator(".home-page").evaluate((element) => element.scrollWidth <= element.clientWidth),
+    )
+    .toBe(true);
+});
+
 test("auth page switches between sign up and log in", async ({ page }) => {
   await page.goto("/auth");
   await page.getByRole("tab", { name: "إنشاء حساب" }).click();
@@ -198,6 +245,9 @@ test("login redirects successfully authenticated users to the dashboard", async 
 });
 
 test("sign up redirects successfully authenticated users to the dashboard", async ({ page }) => {
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/functions/v1/welcome-email", (route) =>
+    route.fulfill({ status: 502, json: { error: "Email provider unavailable" } }),
+  );
   await mockSupabaseAuth(page);
   await page.goto("/auth/signup");
   await page.getByLabel("الاسم").fill("Test User");

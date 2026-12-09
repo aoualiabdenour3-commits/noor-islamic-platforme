@@ -181,6 +181,10 @@ begin
     or has_table_privilege('authenticated', 'public.welcome_email_deliveries', 'SELECT')
     or has_table_privilege('anon', 'public.welcome_email_deliveries', 'INSERT')
     or has_table_privilege('authenticated', 'public.welcome_email_deliveries', 'INSERT')
+    or has_table_privilege('anon', 'public.welcome_email_deliveries', 'UPDATE')
+    or has_table_privilege('authenticated', 'public.welcome_email_deliveries', 'UPDATE')
+    or has_table_privilege('anon', 'public.welcome_email_deliveries', 'DELETE')
+    or has_table_privilege('authenticated', 'public.welcome_email_deliveries', 'DELETE')
     or has_function_privilege('anon', 'public.claim_welcome_email(uuid)', 'EXECUTE')
     or has_function_privilege('authenticated', 'public.claim_welcome_email(uuid)', 'EXECUTE')
     or not has_function_privilege(
