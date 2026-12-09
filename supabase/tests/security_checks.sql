@@ -125,14 +125,15 @@ begin
 
   if not has_table_privilege('authenticated', 'public.user_activity_events', 'SELECT')
     or not has_function_privilege(
-    'authenticated',
-    'public.record_my_activity(text,text,date,jsonb)',
-    'EXECUTE'
-  ) or not has_function_privilege(
-    'authenticated',
-    'public.get_my_activity_stats(date)',
-    'EXECUTE'
-  ) then
+      'authenticated',
+      'public.record_my_activity(text,text,date,jsonb)',
+      'EXECUTE'
+    )
+    or not has_function_privilege(
+      'authenticated',
+      'public.get_my_activity_stats(date)',
+      'EXECUTE'
+    ) then
     raise exception 'Authenticated users must access their own activity RPCs';
   end if;
 
@@ -165,6 +166,15 @@ begin
     or has_function_privilege('anon', 'public.admin_list_users(text,text,integer,integer)', 'EXECUTE')
     or has_function_privilege('anon', 'public.admin_set_content_status(text,uuid,text,text)', 'EXECUTE') then
     raise exception 'Anonymous users must not execute privileged admin functions';
+  end if;
+
+  if has_function_privilege('anon', 'public.save_my_avatar_config(jsonb)', 'EXECUTE')
+    or not has_function_privilege(
+      'authenticated',
+      'public.save_my_avatar_config(jsonb)',
+      'EXECUTE'
+    ) then
+    raise exception 'Avatar saves must be restricted to authenticated users';
   end if;
 
   if has_function_privilege('anon', 'public.admin_save_activity(uuid,uuid,text,integer,jsonb)', 'EXECUTE')

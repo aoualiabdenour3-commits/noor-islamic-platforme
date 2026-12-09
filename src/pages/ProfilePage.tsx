@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BookOpen, Check, ChevronRight, Moon, Sun, UserRound } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronRight,
+  Moon,
+  Pencil,
+  Sun,
+  UserRound,
+} from "lucide-react";
 import { prayers } from "../data/content";
 import { getTodayPrayerMarks, useApp } from "../contexts/AppContext";
 import { fetchReciters } from "../services/quran";
@@ -8,10 +17,22 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import ActivityHeatmap from "./ActivityHeatmap";
+import NoorAvatarPicker, { AvatarPortrait } from "../components/NoorAvatarPicker";
+import { readStorage } from "../services/storage";
+import {
+  DEFAULT_AVATAR_CONFIGURATION,
+  fetchAvatarConfiguration,
+  parseAvatarConfiguration,
+  saveAvatarConfiguration,
+  type AvatarConfiguration,
+} from "../services/backend/profile";
+
+const LOCAL_AVATAR_KEY = "noor.avatar";
 
 export default function ProfilePage() {
   const { language, t } = useLanguage();
   const { user } = useAuth();
+  const userId = user?.id;
   const {
     displayName,
     setDisplayName,
@@ -26,6 +47,15 @@ export default function ProfilePage() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearError, setClearError] = useState(false);
   const [bookmarkFilter, setBookmarkFilter] = useState("all");
+  const [avatar, setAvatar] = useState<AvatarConfiguration>(DEFAULT_AVATAR_CONFIGURATION);
+  const [draftAvatar, setDraftAvatar] = useState<AvatarConfiguration>(DEFAULT_AVATAR_CONFIGURATION);
+  const [avatarLoading, setAvatarLoading] = useState(Boolean(user));
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  const [avatarEditorOpen, setAvatarEditorOpen] = useState(false);
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState("");
+  const [avatarSaveFailed, setAvatarSaveFailed] = useState(false);
+  const avatarDialogRef = useRef<HTMLDialogElement>(null);
   const progressChapter = chapters.find((chapter) => chapter.id === progress.surahId);
   const todayPrayers = getTodayPrayerMarks(prayerMarks);
   const favoriteNames = useMemo(
@@ -53,6 +83,77 @@ export default function ProfilePage() {
       .catch(() => setReciters([]));
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    setAvatarLoadFailed(false);
+    setAvatarMessage("");
+    if (!userId) {
+      const saved = parseAvatarConfiguration(readStorage<unknown>(LOCAL_AVATAR_KEY, null));
+      setAvatar(saved ?? DEFAULT_AVATAR_CONFIGURATION);
+      setAvatarLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setAvatarLoading(true);
+    void fetchAvatarConfiguration(userId).then((result) => {
+      if (!active) return;
+      setAvatar(result.data);
+      setAvatarLoadFailed(Boolean(result.error));
+      setAvatarLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    const dialog = avatarDialogRef.current;
+    if (!dialog) return;
+    if (avatarEditorOpen && !dialog.open) dialog.showModal();
+    else if (!avatarEditorOpen && dialog.open) dialog.close();
+  }, [avatarEditorOpen]);
+
+  const openAvatarEditor = () => {
+    setDraftAvatar(avatar);
+    setAvatarMessage("");
+    setAvatarEditorOpen(true);
+  };
+
+  const closeAvatarEditor = useCallback(() => {
+    if (!avatarSaving) setAvatarEditorOpen(false);
+  }, [avatarSaving]);
+
+  const saveAvatar = async () => {
+    if (avatarSaving) return;
+    setAvatarSaving(true);
+    setAvatarMessage("");
+    setAvatarSaveFailed(false);
+    if (user) {
+      const result = await saveAvatarConfiguration(draftAvatar);
+      if (result.error) {
+        setAvatarMessage(t("profileAvatarSaveError"));
+        setAvatarSaveFailed(true);
+        setAvatarSaving(false);
+        return;
+      }
+    } else {
+      try {
+        localStorage.setItem(LOCAL_AVATAR_KEY, JSON.stringify(draftAvatar));
+      } catch {
+        setAvatarMessage(t("profileAvatarSaveError"));
+        setAvatarSaveFailed(true);
+        setAvatarSaving(false);
+        return;
+      }
+    }
+    setAvatar(draftAvatar);
+    setAvatarMessage(t("profileAvatarSaved"));
+    setAvatarSaving(false);
+    setAvatarEditorOpen(false);
+  };
+
   return (
     <div className="page profile-page">
       <section className="page-heading">
@@ -67,13 +168,38 @@ export default function ProfilePage() {
       </section>
       <section className="profile-card">
         <div className="profile-avatar">
-          {displayName.trim().charAt(0) || (language === "ar" ? "ن" : "N")}
-          <span>✦</span>
+          <AvatarPortrait
+            configuration={avatar}
+            label={`${t("profileAvatarCurrent")}: ${avatar.category === "brother" ? t("profileAvatarBrother") : t("profileAvatarSister")}`}
+            className="profile-avatar-portrait"
+          />
         </div>
         <div className="profile-user">
           <span className="eyebrow">نور</span>
           <h2>{displayName || t("profileFriend")}</h2>
           <p>{t("profileNoAccount")}</p>
+          <button
+            type="button"
+            className="profile-avatar-edit"
+            onClick={openAvatarEditor}
+            disabled={avatarLoading}
+          >
+            <Pencil size={14} />
+            {t("profileAvatarEdit")}
+          </button>
+          {avatarLoadFailed && user && (
+            <p className="profile-avatar-message profile-avatar-message--error" role="alert">
+              {t("profileAvatarLoadError")}
+            </p>
+          )}
+          {avatarMessage && (
+            <p
+              className={`profile-avatar-message${avatarSaveFailed ? " profile-avatar-message--error" : ""}`}
+              role={avatarSaveFailed ? "alert" : "status"}
+            >
+              {avatarMessage}
+            </p>
+          )}
         </div>
         <label className="name-field">
           <span>{t("profileNameLabel")}</span>
@@ -88,6 +214,53 @@ export default function ProfilePage() {
           {language === "ar" ? "إدارة حساب نور" : "Manage Noor account"}
         </Link>
       </section>
+      <dialog
+        aria-label={t("profileChooseAvatar")}
+        className="noor-avatar-dialog"
+        dir={language === "ar" ? "rtl" : "ltr"}
+        lang={language}
+        onCancel={(event) => {
+          if (avatarSaving) event.preventDefault();
+          else setAvatarEditorOpen(false);
+        }}
+        onClose={() => setAvatarEditorOpen(false)}
+        ref={avatarDialogRef}
+      >
+        <div className="noor-avatar-dialog-content">
+          <header className="noor-avatar-dialog-heading">
+            <span className="eyebrow">{t("profileAvatarEdit")}</span>
+          </header>
+          <NoorAvatarPicker
+            value={draftAvatar}
+            onChange={setDraftAvatar}
+            displayName={displayName || t("profileFriend")}
+          />
+          {!user && <p className="noor-avatar-guest-note">{t("profileAvatarGuestNote")}</p>}
+          {avatarMessage && (
+            <p className="noor-avatar-save-error" role="alert">
+              {avatarMessage}
+            </p>
+          )}
+          <div className="noor-avatar-dialog-actions">
+            <button
+              type="button"
+              className="button button--outline"
+              onClick={closeAvatarEditor}
+              disabled={avatarSaving}
+            >
+              {t("profileAvatarCancel")}
+            </button>
+            <button
+              type="button"
+              className="button button--green"
+              onClick={() => void saveAvatar()}
+              disabled={avatarSaving}
+            >
+              {avatarSaving ? t("profileAvatarSaving") : t("profileAvatarSave")}
+            </button>
+          </div>
+        </div>
+      </dialog>
       {user ? (
         <ActivityHeatmap userId={user.id} language={language} />
       ) : (

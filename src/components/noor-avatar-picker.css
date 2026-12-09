@@ -1,0 +1,299 @@
+.noor-avatar-picker {
+  width: 100%;
+  color: var(--ink);
+  text-align: center;
+}
+
+.noor-avatar-picker-title {
+  margin: 0;
+  color: var(--ink);
+  font:
+    700 16px "Noto Kufi Arabic",
+    sans-serif;
+}
+
+.noor-avatar-picker-description {
+  margin: 4px 0 14px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.noor-avatar-categories {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.noor-avatar-categories button {
+  min-width: 90px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 11px;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.noor-avatar-categories button.is-selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fffdfa;
+}
+
+.noor-avatar-categories button:focus-visible,
+.noor-avatar-slot:focus-visible,
+.noor-avatar-shuffle:focus-visible,
+.noor-avatar-coin:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.noor-avatar-stage {
+  display: grid;
+  justify-items: center;
+  padding: 4px 0 8px;
+}
+
+.noor-avatar-bezel {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.noor-avatar-ticks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--gold);
+  opacity: 0.84;
+}
+
+.noor-avatar-index-mark {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--primary);
+  transform: translateX(-50%);
+}
+
+.noor-avatar-coin {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.noor-avatar-coin:active {
+  cursor: grabbing;
+}
+
+.noor-avatar-coin-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transform-style: preserve-3d;
+}
+
+.noor-avatar-coin-side {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(88, 75, 43, 0.25);
+  border-radius: 50%;
+  background: #d7bd7b;
+}
+
+.noor-avatar-coin-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid rgba(24, 59, 49, 0.16);
+  border-radius: 50%;
+  background: var(--cream-deep);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 253, 250, 0.32),
+    0 5px 16px rgba(24, 59, 49, 0.16);
+}
+
+.noor-avatar-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.noor-avatar-shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+
+.noor-avatar-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 75ms ease-out;
+}
+
+.noor-avatar-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--ink);
+  font-size: 10px;
+}
+
+.noor-avatar-caption strong {
+  max-width: 160px;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noor-avatar-caption > span:nth-child(2) {
+  color: var(--muted);
+}
+
+.noor-avatar-number {
+  color: var(--gold);
+  font:
+    600 10px "Noto Kufi Arabic",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.noor-avatar-picker-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 300px);
+  margin: 10px auto 0;
+}
+
+.noor-avatar-slots {
+  display: flex;
+  gap: 8px;
+}
+
+.noor-avatar-slot {
+  position: relative;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+
+.noor-avatar-slot.is-selected {
+  border: 1px dashed rgba(7, 91, 70, 0.38);
+  background: var(--cream-deep);
+}
+
+:root[data-theme="dark"] .noor-avatar-slot.is-selected {
+  border-color: rgba(215, 187, 121, 0.5);
+}
+
+.noor-avatar-slot-face {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(24, 59, 49, 0.12);
+}
+
+.noor-avatar-slot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.noor-avatar-shuffle {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--primary);
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.noor-avatar-shuffle:hover {
+  border-color: var(--gold);
+  background: var(--cream-deep);
+  color: var(--primary-dark);
+}
+
+.noor-avatar-live-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.noor-avatar-portrait {
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgba(197, 164, 93, 0.6);
+  border-radius: 50%;
+  background: var(--cream-deep);
+}
+
+@media (max-width: 420px) {
+  .noor-avatar-picker-controls {
+    gap: 8px;
+    width: min(100%, 280px);
+  }
+
+  .noor-avatar-slots {
+    gap: 4px;
+  }
+
+  .noor-avatar-slot {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noor-avatar-eyes,
+  .noor-avatar-categories button,
+  .noor-avatar-slot,
+  .noor-avatar-shuffle {
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
 import { AppProvider } from "./contexts/AppContext";
 import { AppShell } from "./components/Shell";
@@ -6,7 +7,6 @@ import QuranPage from "./pages/QuranPage";
 import ReaderPage from "./pages/ReaderPage";
 import LearnPage from "./pages/LearnPage";
 import PrayerPage from "./pages/PrayerPage";
-import ProfilePage from "./pages/ProfilePage";
 import RecitationsPage from "./pages/RecitationsPage";
 import LandingPage from "./pages/LandingPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -25,6 +25,8 @@ import AdminCategoriesPage from "./pages/AdminCategoriesPage";
 import AdminQuranPage from "./pages/AdminQuranPage";
 import AdminLogsPage from "./pages/AdminLogsPage";
 import AdminActivitiesPage from "./pages/AdminActivitiesPage";
+
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 
 function AppLayout() {
   return (
@@ -59,7 +61,20 @@ function RoutedApp() {
           <Route path="/quran/:id" element={<ReaderPage />} />
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/prayer" element={<PrayerPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
+          <Route
+            path="/profile"
+            element={
+              <Suspense
+                fallback={
+                  <div className="loading-panel">
+                    <div className="spinner" />
+                  </div>
+                }
+              >
+                <ProfilePage />
+              </Suspense>
+            }
+          />
           <Route
             path="/account"
             element={

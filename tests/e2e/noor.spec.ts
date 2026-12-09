@@ -436,6 +436,103 @@ test("profile heatmap loads only the signed-in user's activity", async ({ page }
   ).toBe(true);
 });
 
+test("guest avatar changes save locally and survive reload", async ({ page }) => {
+  const profileRequests: string[] = [];
+  await mockApis(page);
+  page.on("request", (request) => {
+    if (request.url().includes("/rest/v1/profiles")) profileRequests.push(request.url());
+  });
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "تعديل الصورة" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "أخت" }).click();
+  await dialog.getByRole("button", { name: "حفظ" }).click();
+  await expect(page.locator(".profile-avatar-portrait")).toHaveAttribute("aria-label", /أخت/);
+  expect(profileRequests).toEqual([]);
+  await page.reload();
+  await expect(page.locator(".profile-avatar-portrait")).toHaveAttribute("aria-label", /أخت/);
+});
+
+test("avatar changes can be cancelled, saved, and reloaded across languages", async ({ page }) => {
+  const savedConfiguration: {
+    version: number;
+    category: string;
+    variant: number;
+    seed: string;
+  } = {
+    version: 1,
+    category: "brother",
+    variant: 2,
+    seed: "noor-avatar-v1:brother:2",
+  };
+  const saveRequests: (typeof savedConfiguration)[] = [];
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/rest/v1/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/profiles") && route.request().method() === "GET") {
+      return route.fulfill({
+        json: { account_settings: { avatar: savedConfiguration } },
+      });
+    }
+    if (url.pathname.endsWith("/rpc/save_my_avatar_config")) {
+      const request = route.request().postDataJSON() as {
+        p_avatar_config: typeof savedConfiguration;
+      };
+      saveRequests.push(request.p_avatar_config);
+      Object.assign(savedConfiguration, request.p_avatar_config);
+      return route.fulfill({ json: true });
+    }
+    return route.fulfill({ json: [] });
+  });
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.goto("/profile");
+  await expect(page.locator(".profile-avatar-portrait")).toHaveAttribute("aria-label", /أخ/);
+
+  await page.getByRole("button", { name: "تعديل الصورة" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("dir", "rtl");
+  await dialog.getByRole("button", { name: "أخت" }).click();
+  await expect(dialog.locator(".noor-avatar-hair")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "إلغاء" }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator(".profile-avatar-portrait")).toHaveAttribute("aria-label", /أخ/);
+  expect(saveRequests).toHaveLength(0);
+
+  await page.getByRole("button", { name: "English" }).click();
+  await page.getByRole("button", { name: "Edit Avatar" }).click();
+  await expect(dialog).toHaveAttribute("dir", "ltr");
+  await dialog.getByRole("button", { name: "Sister" }).click();
+  await expect(dialog.locator(".noor-avatar-hair")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator(".profile-avatar-portrait")).toHaveAttribute("aria-label", /Sister/);
+  expect(saveRequests).toEqual([
+    {
+      version: 1,
+      category: "sister",
+      variant: 0,
+      seed: "noor-avatar-v1:sister:0",
+    },
+  ]);
+
+  const savedAvatarArtwork = await page.locator(".profile-avatar-portrait svg").innerHTML();
+  await page.reload();
+  await expect(page.locator(".profile-avatar-portrait")).toHaveAttribute("aria-label", /Sister/);
+  expect(await page.locator(".profile-avatar-portrait svg").innerHTML()).toBe(savedAvatarArtwork);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Edit Avatar" }).click();
+  await expect(dialog).toBeVisible();
+  const dialogBox = await dialog.boundingBox();
+  expect(dialogBox?.width).toBeLessThanOrEqual(390);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+});
+
 test("Quran and prayer deep links survive refresh", async ({ page }) => {
   await mockApis(page);
   await page.goto("/quran/2");

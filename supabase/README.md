@@ -49,6 +49,7 @@ variable. Use it only in a trusted migration or Edge Function environment.
 11. `202612080011_admin_dashboard.sql`
 12. `202612080012_content_management.sql`
 13. `202612080013_user_activity_heatmap.sql`
+14. `202612080014_profile_avatars.sql`
 
 Stage 05, Stage 07, and Stage 08 database checks are in
 `tests/security_checks.sql`.
@@ -106,3 +107,11 @@ re-answering a completed lesson does not add another event. The current adhkar
 counter has no defined session-completion action, so taps are not counted as
 completed adhkar sessions. No historical activity is backfilled from browser
 storage.
+
+## Profile avatars
+
+The avatar picker stores a validated, deterministic configuration in the
+authenticated user's existing `profiles.account_settings` JSON object. Apply
+`202612080014_profile_avatars.sql` to enable the owner-authenticated save RPC;
+profile row-level security continues to restrict access to the current user.
+Guest-mode avatars are saved only in that browser's local storage.
