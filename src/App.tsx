@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
 import { AppProvider } from "./contexts/AppContext";
 import { AppShell } from "./components/Shell";
-import HomePage from "./pages/HomePage";
 import QuranPage from "./pages/QuranPage";
 import ReaderPage from "./pages/ReaderPage";
 import LearnPage from "./pages/LearnPage";
@@ -25,6 +24,8 @@ import AdminCategoriesPage from "./pages/AdminCategoriesPage";
 import AdminQuranPage from "./pages/AdminQuranPage";
 import AdminLogsPage from "./pages/AdminLogsPage";
 import AdminActivitiesPage from "./pages/AdminActivitiesPage";
+import OnboardingPage from "./pages/OnboardingPage";
+import DashboardEntry from "./components/DashboardEntry";
 
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 
@@ -49,11 +50,12 @@ function RoutedApp() {
         <Route path="/auth/callback" element={<AuthPage />} />
         <Route path="/auth/:mode" element={<AuthPage />} />
         <Route element={<AppLayout />}>
+          <Route path="/onboarding" element={<OnboardingPage />} />
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute>
-                <HomePage />
+              <ProtectedRoute allowGuest>
+                <DashboardEntry />
               </ProtectedRoute>
             }
           />

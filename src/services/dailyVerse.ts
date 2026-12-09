@@ -22,7 +22,7 @@ export type DailyVerseResult = DailyVerseReference & {
 type CachedDailyVerse = DailyVerseResult;
 
 const fallbackVerse: Verse = {
-  id: 94_005,
+  id: 0,
   verse_number: 5,
   verse_key: "94:5",
   text_uthmani: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
@@ -91,7 +91,7 @@ function isValidCachedVerse(value: unknown, dateKey: string): value is CachedDai
     Boolean(cached.verse.translations?.[0]?.text?.trim()) &&
     typeof cached.surahNameArabic === "string" &&
     typeof cached.surahNameEnglish === "string" &&
-    cached.isFallback === false
+    typeof cached.isFallback === "boolean"
   );
 }
 
@@ -112,26 +112,25 @@ export async function fetchDailyVerse(
   chapters: Chapter[],
   dateKey = getLocalDateKey(),
 ): Promise<DailyVerseResult> {
-  const reference = selectDailyVerseReference(chapters, dateKey);
-  if (!reference) return verifiedFallback(dateKey, chapters);
-
   const cached = readStorage<unknown>(DAILY_VERSE_CACHE_KEY, null);
-  if (
-    isValidCachedVerse(cached, dateKey) &&
-    cached.chapterId === reference.chapterId &&
-    cached.verseNumber === reference.verseNumber
-  ) {
-    return cached;
-  }
+  if (isValidCachedVerse(cached, dateKey)) return cached;
+
+  const fallbackAndCache = () => {
+    const result = verifiedFallback(dateKey, chapters);
+    writeStorage(DAILY_VERSE_CACHE_KEY, result);
+    return result;
+  };
+  const reference = selectDailyVerseReference(chapters, dateKey);
+  if (!reference) return fallbackAndCache();
 
   const chapter = chapters.find((item) => item.id === reference.chapterId);
-  if (!chapter) return verifiedFallback(dateKey, chapters);
+  if (!chapter) return fallbackAndCache();
 
   try {
     const verses = await fetchChapterVerses(reference.chapterId);
     const verse = verses.find((item) => item.verse_number === reference.verseNumber);
     if (!verse?.text_uthmani?.trim() || !verse.translations?.[0]?.text?.trim()) {
-      return verifiedFallback(dateKey, chapters);
+      return fallbackAndCache();
     }
 
     const result: DailyVerseResult = {
@@ -145,7 +144,7 @@ export async function fetchDailyVerse(
     writeStorage(DAILY_VERSE_CACHE_KEY, result);
     return result;
   } catch {
-    return verifiedFallback(dateKey, chapters);
+    return fallbackAndCache();
   }
 }
 

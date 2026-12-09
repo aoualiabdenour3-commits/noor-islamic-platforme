@@ -17,8 +17,8 @@ export default function AuthPage() {
   const modeParam = params.mode as AuthMode | undefined;
   const mode: AuthMode = modeParam === "signup" || modeParam === "reset" ? modeParam : "login";
   const recovery = searchParams.get("mode") === "recovery";
-  const { configured, user } = useAuth();
-  const { language } = useLanguage();
+  const { configured, user, continueAsGuest } = useAuth();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const callback = location.pathname === "/auth/callback";
@@ -45,9 +45,12 @@ export default function AuthPage() {
   useEffect(() => {
     if (user && !recovery) {
       const requested = (location.state as { from?: string } | null)?.from;
-      navigate(requested === "/account" ? "/account" : "/dashboard", { replace: true });
+      navigate(
+        mode === "signup" ? "/onboarding" : requested === "/account" ? "/account" : "/dashboard",
+        { replace: true },
+      );
     }
-  }, [location.state, navigate, recovery, user]);
+  }, [location.state, mode, navigate, recovery, user]);
 
   useEffect(() => {
     if (!callback) return;
@@ -155,7 +158,7 @@ export default function AuthPage() {
         preferredLanguage,
       );
       setError(result.error?.message ?? "");
-      if (!result.error && result.data?.session) navigate("/dashboard", { replace: true });
+      if (!result.error && result.data?.session) navigate("/onboarding", { replace: true });
       else if (!result.error) {
         setError(
           language === "ar"
@@ -382,6 +385,18 @@ export default function AuthPage() {
             <Link to="/auth/signup">{language === "ar" ? "إنشاء حساب" : "Create account"}</Link>
           )}
         </div>
+        {!recovery && mode !== "reset" && (
+          <button
+            type="button"
+            className="button button--outline auth-guest-button"
+            onClick={() => {
+              continueAsGuest();
+              navigate("/onboarding", { replace: true });
+            }}
+          >
+            {t("authContinueAsGuest")}
+          </button>
+        )}
       </article>
     </main>
   );

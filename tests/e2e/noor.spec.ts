@@ -25,14 +25,24 @@ async function mockApis(page: import("@playwright/test").Page) {
     if (url.pathname.includes("/verses/by_chapter/"))
       return route.fulfill({
         json: {
-          verses: Array.from({ length: 60 }, (_, i) => ({
-            id: i + 1,
-            verse_number: i + 1,
-            verse_key: `${url.pathname.split("/").pop()}:${i + 1}`,
-            text_uthmani: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-            page_number: Math.floor(i / 8) + 1,
-            translations: [{ text: "In the name of Allah, the Most Merciful." }],
-          })),
+          verses: Array.from(
+            {
+              length:
+                Number(url.pathname.split("/").pop()) === 1
+                  ? 7
+                  : Number(url.pathname.split("/").pop()) === 2
+                    ? 286
+                    : 8,
+            },
+            (_, i) => ({
+              id: i + 1,
+              verse_number: i + 1,
+              verse_key: `${url.pathname.split("/").pop()}:${i + 1}`,
+              text_uthmani: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+              page_number: Math.floor(i / 8) + 1,
+              translations: [{ text: "In the name of Allah, the Most Merciful." }],
+            }),
+          ),
         },
       });
     if (url.pathname.endsWith("/search"))
@@ -65,6 +75,9 @@ async function mockApis(page: import("@playwright/test").Page) {
 }
 
 async function mockSupabaseAuth(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem("noor.onboarding.completed", "true");
+  });
   await page.route("https://zeophwedwvebkuclnocg.supabase.co/auth/v1/**", async (route) => {
     const url = new URL(route.request().url());
     const now = Math.floor(Date.now() / 1000);
@@ -157,6 +170,117 @@ test("unauthenticated dashboard redirects to auth and back home remains availabl
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("guest mode opens public features and keeps account and admin routes protected", async ({
+  page,
+}) => {
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.goto("/auth/signup");
+  await expect(page.getByRole("button", { name: "متابعة كضيف" })).toBeVisible();
+  await page.goto("/auth");
+  await page.getByRole("button", { name: "متابعة كضيف" }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByRole("button", { name: "تخطَّ الآن" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText("تستكشف نور كضيف")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("تستكشف نور كضيف")).toBeVisible();
+
+  await page.goto("/quran");
+  await expect(page).toHaveURL(/\/quran$/);
+  await page.goto("/learn");
+  await expect(page).toHaveURL(/\/learn$/);
+  await page.goto("/prayer");
+  await expect(page).toHaveURL(/\/prayer$/);
+  await page.goto("/recitations");
+  await expect(page).toHaveURL(/\/recitations$/);
+  await page.goto("/profile");
+  await expect(page.getByText(/بياناتك مؤقتة/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "إنشاء حساب", exact: true })).toBeVisible();
+
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/auth$/);
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/auth$/);
+});
+
+test("guest onboarding saves identity and preferences through completion", async ({ page }) => {
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.goto("/auth");
+  await page.getByRole("button", { name: "متابعة كضيف" }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByRole("button", { name: "ابدأ التخصيص" }).click();
+  await expect(page.locator(".onboarding-avatar-option")).toHaveCount(14);
+  await page.getByLabel("الاسم الظاهر (اختياري)").fill("Ahmed");
+  await page.getByRole("button", { name: "هلال" }).click();
+  await page.getByRole("button", { name: "متابعة" }).click();
+  await page.getByRole("button", { name: "القرآن والتلاوة" }).click();
+  await page.getByRole("button", { name: "متابعة" }).click();
+  await page.getByLabel("اللغة المفضلة").selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByLabel("Daily Quran reading goal").selectOption("15");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: /Ahmed/ })).toBeVisible();
+  await page.getByRole("button", { name: "Begin my journey" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText("Exploring Noor as a guest")).toBeVisible();
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("noor.onboarding") ?? "{}"),
+  );
+  expect(saved).toMatchObject({
+    completed: true,
+    displayName: "Ahmed",
+    avatarId: "symbol-crescent",
+    language: "en",
+    interests: ["quran"],
+    dailyQuranGoal: 15,
+  });
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("noor.wird") ?? "{}").goal),
+  ).toBe(15);
+});
+
+test("five-destination navigation follows routes and browser history on mobile and desktop", async ({
+  page,
+}) => {
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.goto("/auth");
+  await page.getByRole("button", { name: "متابعة كضيف" }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByRole("button", { name: "تخطَّ الآن" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+
+  const nav = page.getByRole("navigation", { name: "التنقل الرئيسي" });
+  await expect(nav.locator("a")).toHaveCount(5);
+  await expect(nav.getByRole("link", { name: "الرئيسية" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "القرآن" }).click();
+  await expect(page).toHaveURL(/\/quran$/);
+  await nav.getByRole("link", { name: "تعلّم" }).click();
+  await expect(page).toHaveURL(/\/learn$/);
+  await nav.getByRole("link", { name: "استكشف" }).click();
+  await expect(page).toHaveURL(/\/prayer$/);
+  await nav.getByRole("link", { name: "ملفي" }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.goBack();
+  await expect(nav.getByRole("link", { name: "استكشف" })).toHaveAttribute("aria-current", "page");
+  await page.goForward();
+  await expect(nav.getByRole("link", { name: "ملفي" })).toHaveAttribute("aria-current", "page");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(nav).toBeVisible();
+  await expect
+    .poll(() =>
+      nav.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= window.innerWidth;
+      }),
+    )
+    .toBe(true);
+});
+
 test("home dashboard preserves its reading, prayer, audio, learning, and progress features", async ({
   page,
 }) => {
@@ -166,7 +290,7 @@ test("home dashboard preserves its reading, prayer, audio, learning, and progres
     route.fulfill({ json: [] }),
   );
   await page.addInitScript(() => {
-    localStorage.setItem("noor.displayName", "Amina");
+    localStorage.setItem("noor.displayName", JSON.stringify("Amina"));
     localStorage.setItem("noor.progress", JSON.stringify({ surahId: 94, verse: 5 }));
     localStorage.setItem("noor.learningProgress", JSON.stringify({ lesson1: 100 }));
   });
@@ -180,7 +304,7 @@ test("home dashboard preserves its reading, prayer, audio, learning, and progres
   await expect(page.getByRole("heading", { name: "تابع القراءة" })).toBeVisible();
   await expect(page.getByText("الآية 5")).toBeVisible();
   await expect(page.getByText("صلواتك")).toBeVisible();
-  await expect(page.getByText("صوت لكل لحظة")).toBeVisible();
+  await expect(page.getByRole("link", { name: /صوت لكل لحظة/ })).toBeVisible();
   await expect(page.getByText("قصة للتأمل")).toBeVisible();
   await expect(page.getByText("1 درس مكتمل")).toBeVisible();
   await expect(page.getByRole("link", { name: "جميع الأدعية" })).toHaveAttribute(
@@ -202,6 +326,50 @@ test("home dashboard preserves its reading, prayer, audio, learning, and progres
       page.locator(".home-page").evaluate((element) => element.scrollWidth <= element.clientWidth),
     )
     .toBe(true);
+});
+
+test("daily verse stays cached for the day and links to the selected ayah", async ({ page }) => {
+  const verseRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.includes("/verses/by_chapter/")) verseRequests.push(url.pathname);
+  });
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/rest/v1/**", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.goto("/auth");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.getByLabel("كلمة المرور").fill("Test-password1");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+
+  const verseText = page.locator(".hero-arabic");
+  const translation = page.locator(".hero-translation");
+  const reference = page.locator(".hero-reference");
+  await expect(verseText).toBeVisible();
+  await expect(translation).not.toBeEmpty();
+  await expect(reference).toContainText(/سورة .+ · \d+:\d+/);
+  const match = (await reference.innerText()).match(/(\d+):(\d+)/);
+  expect(match).not.toBeNull();
+  await expect(page.getByRole("link", { name: "اقرأ السورة كاملة" })).toHaveAttribute(
+    "href",
+    `/quran/${match?.[1]}?verse=${match?.[2]}`,
+  );
+  const bookmarkButton = page.locator(".hero-bookmark");
+  await expect(bookmarkButton).toBeVisible();
+  await expect(bookmarkButton).toHaveAccessibleName("احفظ الآية");
+  await bookmarkButton.click();
+  await expect(bookmarkButton).toHaveAttribute("aria-pressed", "true");
+  expect(verseRequests).toHaveLength(1);
+
+  const arabicText = await verseText.innerText();
+  const translationText = await translation.innerText();
+  await page.reload();
+  await expect(verseText).toHaveText(arabicText);
+  await expect(translation).toHaveText(translationText);
+  await expect(reference).toContainText(`${match?.[1]}:${match?.[2]}`);
+  expect(verseRequests).toHaveLength(1);
 });
 
 test("auth page switches between sign up and log in", async ({ page }) => {
@@ -244,7 +412,7 @@ test("login redirects successfully authenticated users to the dashboard", async 
   expect(welcomeRequests).toEqual([]);
 });
 
-test("sign up redirects successfully authenticated users to the dashboard", async ({ page }) => {
+test("sign up redirects successfully authenticated users to onboarding", async ({ page }) => {
   await page.route("https://zeophwedwvebkuclnocg.supabase.co/functions/v1/welcome-email", (route) =>
     route.fulfill({ status: 502, json: { error: "Email provider unavailable" } }),
   );
@@ -255,7 +423,7 @@ test("sign up redirects successfully authenticated users to the dashboard", asyn
   await page.locator('input[autocomplete="new-password"]').nth(0).fill("Test-password1");
   await page.locator('input[autocomplete="new-password"]').nth(1).fill("Test-password1");
   await page.getByRole("button", { name: "إنشاء حساب" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/onboarding$/);
 });
 
 test("signup immediately authenticates the user without requesting email verification", async ({
@@ -280,10 +448,95 @@ test("signup immediately authenticates the user without requesting email verific
   await page.locator('input[autocomplete="new-password"]').nth(0).fill("Test-password1");
   await page.locator('input[autocomplete="new-password"]').nth(1).fill("Test-password1");
   await page.getByRole("button", { name: "إنشاء حساب" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/onboarding$/);
   expect(authRequests).toEqual(["/auth/v1/signup"]);
   await expect.poll(() => welcomeRequests.length).toBe(1);
   expect(welcomeRequests).toEqual(["Bearer test-access-token"]);
+});
+
+test("signup transfers eligible guest bookmarks and reading progress without blocking navigation", async ({
+  page,
+}) => {
+  const syncedTables: string[] = [];
+  await page.addInitScript(() => {
+    sessionStorage.setItem("noor.guest-session", "1");
+    localStorage.setItem(
+      "noor.bookmarks",
+      JSON.stringify([
+        {
+          key: "94:5",
+          arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+          translation: "For indeed, with hardship [will be] ease.",
+          surahName: "Ash-Sharh",
+          collection: "Favorites",
+        },
+      ]),
+    );
+    localStorage.setItem("noor.progress", JSON.stringify({ surahId: 94, verse: 5 }));
+    localStorage.setItem(
+      "noor.onboarding",
+      JSON.stringify({
+        version: 1,
+        completed: true,
+        displayName: "Test User",
+        avatarId: "symbol-crescent",
+        avatar: {
+          version: 1,
+          category: "brother",
+          variant: 0,
+          seed: "noor-avatar-v1:brother:0",
+        },
+        language: "en",
+        interests: ["quran"],
+        learningTopics: ["tafsir"],
+        reciterId: null,
+        ageGroup: null,
+        dailyQuranGoal: 15,
+        notifications: { prayer: false, quran: true, adhkar: false, verse: true },
+      }),
+    );
+  });
+  await mockApis(page);
+  await mockSupabaseAuth(page);
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/auth/v1/user", (route) =>
+    route.fulfill({
+      json: {
+        id: "00000000-0000-4000-8000-000000000001",
+        aud: "authenticated",
+        role: "authenticated",
+        email: "test@example.com",
+        user_metadata: { display_name: "Test User", preferred_language: "ar" },
+        created_at: new Date().toISOString(),
+      },
+    }),
+  );
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/rest/v1/**", async (route) => {
+    if (route.request().method() === "POST") {
+      syncedTables.push(new URL(route.request().url()).pathname);
+    }
+    await route.fulfill({ json: [] });
+  });
+  await page.route("https://zeophwedwvebkuclnocg.supabase.co/functions/v1/welcome-email", (route) =>
+    route.fulfill({ json: { sent: true } }),
+  );
+  await page.goto("/auth/signup");
+  await page.getByLabel("الاسم").fill("Test User");
+  await page.getByLabel("البريد الإلكتروني").fill("test@example.com");
+  await page.locator('input[autocomplete="new-password"]').nth(0).fill("Test-password1");
+  await page.locator('input[autocomplete="new-password"]').nth(1).fill("Test-password1");
+  await page.getByRole("button", { name: "إنشاء حساب" }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect
+    .poll(() =>
+      syncedTables.filter((table) => /quran_bookmarks|quran_reading_progress/.test(table)),
+    )
+    .toHaveLength(2);
+  await expect
+    .poll(() => syncedTables.some((table) => table.endsWith("/user_preferences")))
+    .toBe(true);
+  await expect
+    .poll(() => syncedTables.some((table) => table.endsWith("/rpc/save_my_onboarding_config")))
+    .toBe(true);
 });
 
 test("signup reports an error instead of asking for email when no session is returned", async ({

@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  ChevronRight,
-  Moon,
-  Pencil,
-  Sun,
-  UserRound,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronRight, Moon, Pencil, Sun } from "lucide-react";
 import { prayers } from "../data/content";
 import { getTodayPrayerMarks, useApp } from "../contexts/AppContext";
 import { fetchReciters } from "../services/quran";
@@ -17,8 +8,9 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import ActivityHeatmap from "./ActivityHeatmap";
-import NoorAvatarPicker, { AvatarPortrait } from "../components/NoorAvatarPicker";
-import { readStorage } from "../services/storage";
+import NoorAvatarPicker from "../components/NoorAvatarPicker";
+import NoorIdentityAvatar from "../components/NoorIdentityAvatar";
+import { readStorage, writeStorage } from "../services/storage";
 import {
   DEFAULT_AVATAR_CONFIGURATION,
   fetchAvatarConfiguration,
@@ -26,12 +18,20 @@ import {
   saveAvatarConfiguration,
   type AvatarConfiguration,
 } from "../services/backend/profile";
+import { fetchOnboardingPreferences, saveOnboardingPreferences } from "../services/backend";
+import {
+  parseOnboardingPreferences,
+  readOnboardingPreferences,
+  saveLocalOnboarding,
+  type OnboardingAvatarId,
+  type OnboardingPreferences,
+} from "../services/onboarding";
 
 const LOCAL_AVATAR_KEY = "noor.avatar";
 
 export default function ProfilePage() {
   const { language, t } = useLanguage();
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const userId = user?.id;
   const {
     displayName,
@@ -48,6 +48,12 @@ export default function ProfilePage() {
   const [clearError, setClearError] = useState(false);
   const [bookmarkFilter, setBookmarkFilter] = useState("all");
   const [avatar, setAvatar] = useState<AvatarConfiguration>(DEFAULT_AVATAR_CONFIGURATION);
+  const [avatarId, setAvatarId] = useState<OnboardingAvatarId>(
+    () => readOnboardingPreferences(language).avatarId,
+  );
+  const [onboardingPreferences, setOnboardingPreferences] = useState<OnboardingPreferences | null>(
+    () => parseOnboardingPreferences(readStorage<unknown>("noor.onboarding", null)),
+  );
   const [draftAvatar, setDraftAvatar] = useState<AvatarConfiguration>(DEFAULT_AVATAR_CONFIGURATION);
   const [avatarLoading, setAvatarLoading] = useState(Boolean(user));
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
@@ -90,6 +96,14 @@ export default function ProfilePage() {
     if (!userId) {
       const saved = parseAvatarConfiguration(readStorage<unknown>(LOCAL_AVATAR_KEY, null));
       setAvatar(saved ?? DEFAULT_AVATAR_CONFIGURATION);
+      const savedOnboarding = parseOnboardingPreferences(
+        readStorage<unknown>("noor.onboarding", null),
+      );
+      setOnboardingPreferences(savedOnboarding);
+      setAvatarId(
+        savedOnboarding?.avatarId ??
+          (`person-${(saved ?? DEFAULT_AVATAR_CONFIGURATION).category}-${(saved ?? DEFAULT_AVATAR_CONFIGURATION).variant}` as OnboardingAvatarId),
+      );
       setAvatarLoading(false);
       return () => {
         active = false;
@@ -97,16 +111,27 @@ export default function ProfilePage() {
     }
 
     setAvatarLoading(true);
-    void fetchAvatarConfiguration(userId).then((result) => {
-      if (!active) return;
-      setAvatar(result.data);
-      setAvatarLoadFailed(Boolean(result.error));
-      setAvatarLoading(false);
-    });
+    void Promise.all([fetchAvatarConfiguration(userId), fetchOnboardingPreferences(userId)]).then(
+      ([result, onboardingResult]) => {
+        if (!active) return;
+        setAvatar(result.data);
+        if (onboardingResult.data) {
+          setOnboardingPreferences(onboardingResult.data);
+          setAvatarId(onboardingResult.data.avatarId);
+          saveLocalOnboarding(onboardingResult.data);
+        } else {
+          const fallbackId =
+            `person-${result.data.category}-${result.data.variant}` as OnboardingAvatarId;
+          setAvatarId(fallbackId);
+        }
+        setAvatarLoadFailed(Boolean(result.error));
+        setAvatarLoading(false);
+      },
+    );
     return () => {
       active = false;
     };
-  }, [userId]);
+  }, [language, userId]);
 
   useEffect(() => {
     const dialog = avatarDialogRef.current;
@@ -148,8 +173,28 @@ export default function ProfilePage() {
         return;
       }
     }
+    const nextAvatarId =
+      `person-${draftAvatar.category}-${draftAvatar.variant}` as OnboardingAvatarId;
+    setAvatarId(nextAvatarId);
+    const nextPreferences = {
+      ...(onboardingPreferences ?? readOnboardingPreferences(language)),
+      avatarId: nextAvatarId,
+      avatar: draftAvatar,
+    };
+    saveLocalOnboarding(nextPreferences);
+    writeStorage("noor.avatar", draftAvatar);
+    let preferenceSyncFailed = false;
+    if (user && onboardingPreferences?.completed) {
+      const result = await saveOnboardingPreferences(nextPreferences);
+      if (result.error) {
+        preferenceSyncFailed = true;
+        setAvatarMessage(t("onboardingSaveError"));
+        setAvatarSaveFailed(true);
+      }
+    }
+    setOnboardingPreferences(nextPreferences);
     setAvatar(draftAvatar);
-    setAvatarMessage(t("profileAvatarSaved"));
+    if (!preferenceSyncFailed) setAvatarMessage(t("profileAvatarSaved"));
     setAvatarSaving(false);
     setAvatarEditorOpen(false);
   };
@@ -162,22 +207,25 @@ export default function ProfilePage() {
           <h1>{t("profileHeading")}</h1>
           <p>{t("profileIntro")}</p>
         </div>
-        <div className="profile-heading-mark">
-          <UserRound size={25} />
-        </div>
+        <Link className="profile-customize-link" to="/onboarding">
+          <Pencil size={15} />
+          {t("onboardingProfileSettings")}
+        </Link>
       </section>
       <section className="profile-card">
         <div className="profile-avatar">
-          <AvatarPortrait
-            configuration={avatar}
+          <NoorIdentityAvatar
+            avatarId={avatarId}
+            name={displayName || t("profileFriend")}
             label={`${t("profileAvatarCurrent")}: ${avatar.category === "brother" ? t("profileAvatarBrother") : t("profileAvatarSister")}`}
+            configuration={avatar}
             className="profile-avatar-portrait"
           />
         </div>
         <div className="profile-user">
           <span className="eyebrow">نور</span>
           <h2>{displayName || t("profileFriend")}</h2>
-          <p>{t("profileNoAccount")}</p>
+          <p>{user ? t("profileRegisteredStatus") : t("profileGuestStatus")}</p>
           <button
             type="button"
             className="profile-avatar-edit"
@@ -210,10 +258,24 @@ export default function ProfilePage() {
             placeholder={t("profileNamePlaceholder")}
           />
         </label>
-        <Link className="button button--outline account-link" to="/account">
-          {language === "ar" ? "إدارة حساب نور" : "Manage Noor account"}
-        </Link>
+        {user ? (
+          <Link className="button button--outline account-link" to="/account">
+            {language === "ar" ? "إدارة حساب نور" : "Manage Noor account"}
+          </Link>
+        ) : (
+          <Link className="button button--outline account-link" to="/auth/signup">
+            {t("profileCreateAccount")}
+          </Link>
+        )}
       </section>
+      {!user && (
+        <aside className="guest-account-invitation" aria-label={t("profileCreateAccount")}>
+          <span className="eyebrow">
+            {isGuest ? t("authContinueAsGuest") : t("profileNoAccount")}
+          </span>
+          <p>{t("profileGuestInvitation")}</p>
+        </aside>
+      )}
       <dialog
         aria-label={t("profileChooseAvatar")}
         className="noor-avatar-dialog"

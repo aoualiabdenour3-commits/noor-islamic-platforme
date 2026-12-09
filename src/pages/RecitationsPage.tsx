@@ -3,6 +3,7 @@ import { Heart, Headphones, LoaderCircle, Play, Search } from "lucide-react";
 import { useApp } from "../contexts/AppContext";
 import { fetchReciters } from "../services/quran";
 import type { Reciter } from "../types";
+import { readStorage, writeStorage } from "../services/storage";
 
 const requestedReciters = [
   "Mishary Rashid Alafasy",
@@ -15,7 +16,9 @@ const requestedReciters = [
 export default function RecitationsPage() {
   const { chapters, favorites, toggleFavorite, playChapter, playerLoading } = useApp();
   const [reciters, setReciters] = useState<Reciter[]>([]);
-  const [selectedReciter, setSelectedReciter] = useState<number | null>(null);
+  const [selectedReciter, setSelectedReciter] = useState<number | null>(() =>
+    readStorage<number | null>("noor.preferredReciter", null),
+  );
   const [selectedSurah, setSelectedSurah] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,7 +30,12 @@ export default function RecitationsPage() {
       .then((data) => {
         if (!active) return;
         setReciters(data);
-        setSelectedReciter(data[0]?.id ?? null);
+        const preferred = readStorage<number | null>("noor.preferredReciter", null);
+        setSelectedReciter(
+          preferred && data.some((reciter) => reciter.id === preferred)
+            ? preferred
+            : (data[0]?.id ?? null),
+        );
       })
       .catch(() => {
         if (active) setError("The reciter library could not be loaded from Quran.com.");
@@ -145,7 +153,10 @@ export default function RecitationsPage() {
               >
                 <button
                   className={`reciter-select ${selectedReciter === reciter.id ? "selected" : ""}`}
-                  onClick={() => setSelectedReciter(reciter.id)}
+                  onClick={() => {
+                    setSelectedReciter(reciter.id);
+                    writeStorage("noor.preferredReciter", reciter.id);
+                  }}
                   aria-label={`Select ${reciter.name}`}
                 >
                   <span className="reciter-avatar">{reciter.name.charAt(0)}</span>

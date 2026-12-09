@@ -3,9 +3,9 @@ import { NavLink } from "react-router-dom";
 import {
   BookOpen,
   Compass,
+  GraduationCap,
   Headphones,
   Home,
-  Moon,
   Pause,
   Play,
   SkipBack,
@@ -24,8 +24,8 @@ import type { TranslationKey } from "../i18n";
 const navigation = [
   { to: "/dashboard", key: "navHome", icon: Home, end: true },
   { to: "/quran", key: "navQuran", icon: BookOpen },
-  { to: "/learn", key: "navLearn", icon: Compass },
-  { to: "/prayer", key: "navPrayer", icon: Moon },
+  { to: "/learn", key: "navLearn", icon: GraduationCap },
+  { to: "/prayer", key: "navExplore", icon: Compass },
   { to: "/profile", key: "navProfile", icon: UserRound },
 ];
 

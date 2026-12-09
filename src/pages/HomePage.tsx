@@ -36,16 +36,9 @@ import { useAuth } from "../contexts/AuthContext";
 
 export default function HomePage() {
   const { t, language } = useLanguage();
-  const {
-    displayName,
-    progress,
-    chapters,
-    chaptersError,
-    prayerMarks,
-    bookmarks,
-    toggleBookmark,
-  } = useApp();
-  const { user } = useAuth();
+  const { displayName, progress, chapters, chaptersError, prayerMarks, bookmarks, toggleBookmark } =
+    useApp();
+  const { user, isGuest } = useAuth();
   const prayerLocation = getSavedPrayerLocation();
   const [dailyVerse, setDailyVerse] = useState<DailyVerseResult | null>(null);
   const [dailyDate, setDailyDate] = useState(getLocalDateKey);
@@ -79,10 +72,13 @@ export default function HomePage() {
     const scheduleNextDay = () => {
       const now = new Date();
       const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      timer = window.setTimeout(() => {
-        updateDate();
-        scheduleNextDay();
-      }, Math.max(1000, nextMidnight.getTime() - now.getTime() + 100));
+      timer = window.setTimeout(
+        () => {
+          updateDate();
+          scheduleNextDay();
+        },
+        Math.max(1000, nextMidnight.getTime() - now.getTime() + 100),
+      );
     };
     const handleVisibility = () => {
       if (document.visibilityState === "visible") updateDate();
@@ -100,10 +96,9 @@ export default function HomePage() {
     if (chapters.length === 0 && !chaptersError) return;
     let active = true;
     setDailyVerse(null);
-    void fetchDailyVerse(chapters, dailyDate)
-      .then((result) => {
-        if (active) setDailyVerse(result);
-      });
+    void fetchDailyVerse(chapters, dailyDate).then((result) => {
+      if (active) setDailyVerse(result);
+    });
     return () => {
       active = false;
     };
@@ -122,6 +117,7 @@ export default function HomePage() {
               : t("homeGreeting")}
           </h1>
           <p>{t("homeDailyStep")}</p>
+          {isGuest && <span className="guest-mode-badge">{t("guestModeLabel")}</span>}
         </div>
         <div className="welcome-mark" aria-hidden="true">
           <span>ن</span>
@@ -136,7 +132,6 @@ export default function HomePage() {
             <Sparkles size={14} /> {t("homeDailyVerse")}
           </span>
           {dailyVerse ? (
-            <>
             <div key={dailyVerse.date} className="daily-verse-content">
               <p className="hero-arabic" lang="ar" dir="rtl">
                 {dailyVerse.verse.text_uthmani}
@@ -146,7 +141,10 @@ export default function HomePage() {
               </p>
               <span className="hero-reference">
                 {t("homeSurahReference")
-                  .replace("{name}", language === "ar" ? dailyVerse.surahNameArabic : dailyVerse.surahNameEnglish)
+                  .replace(
+                    "{name}",
+                    language === "ar" ? dailyVerse.surahNameArabic : dailyVerse.surahNameEnglish,
+                  )
                   .replace("{chapter}", String(dailyVerse.chapterId))
                   .replace("{verse}", String(dailyVerse.verseNumber))}
               </span>
@@ -160,31 +158,35 @@ export default function HomePage() {
             <div className="skeleton-line" />
           )}
           <div className="hero-actions">
-          <Link
-            className="hero-link"
-            to={dailyVerse ? `/quran/${dailyVerse.chapterId}?verse=${dailyVerse.verseNumber}` : "/quran"}
-          >
-            {t("homeReadSurah")} <ArrowRight size={15} />
-          </Link>
-          {user && dailyVerse && (
-            <button
-              type="button"
-              className={`hero-bookmark${verseIsBookmarked ? " is-saved" : ""}`}
-              aria-label={verseIsBookmarked ? t("homeVerseUnbookmark") : t("homeVerseBookmark")}
-              aria-pressed={verseIsBookmarked}
-              onClick={() =>
-                toggleBookmark({
-                  key: dailyVerse.verse.verse_key,
-                  arabic: dailyVerse.verse.text_uthmani,
-                  translation: getDailyVerseTranslation(dailyVerse.verse),
-                  surahName: dailyVerse.surahNameArabic,
-                })
+            <Link
+              className="hero-link"
+              to={
+                dailyVerse
+                  ? `/quran/${dailyVerse.chapterId}?verse=${dailyVerse.verseNumber}`
+                  : "/quran"
               }
             >
-              {verseIsBookmarked ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
-              <span>{verseIsBookmarked ? t("homeVerseBookmarked") : t("homeVerseBookmark")}</span>
-            </button>
-          )}
+              {t("homeReadSurah")} <ArrowRight size={15} />
+            </Link>
+            {user && dailyVerse && (
+              <button
+                type="button"
+                className={`hero-bookmark${verseIsBookmarked ? " is-saved" : ""}`}
+                aria-label={verseIsBookmarked ? t("homeVerseUnbookmark") : t("homeVerseBookmark")}
+                aria-pressed={verseIsBookmarked}
+                onClick={() =>
+                  toggleBookmark({
+                    key: dailyVerse.verse.verse_key,
+                    arabic: dailyVerse.verse.text_uthmani,
+                    translation: getDailyVerseTranslation(dailyVerse.verse),
+                    surahName: dailyVerse.surahNameArabic,
+                  })
+                }
+              >
+                {verseIsBookmarked ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
+                <span>{verseIsBookmarked ? t("homeVerseBookmarked") : t("homeVerseBookmark")}</span>
+              </button>
+            )}
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
