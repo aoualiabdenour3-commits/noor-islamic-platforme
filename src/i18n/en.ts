@@ -84,7 +84,7 @@ const en = {
     "No. You can continue as a guest. If you create an account, selected details such as saved verses, reading position, and preferences can sync.",
   faqPrivacyQuestion: "What data does Noor collect?",
   faqPrivacyAnswer:
-    "Noor does not use analytics or tracking tools. Guest data stays on your device; selected account details sync if you choose to sign in. Questions sent to the AI assistant are processed by OpenAI. Read the Privacy Policy.",
+    "Noor does not use analytics or tracking tools. Guest data stays on your device; selected account details sync if you choose to sign in. Questions sent to the AI assistant are processed by Google Gemini. Read the Privacy Policy.",
   landingFinalEyebrow: "Your next step can be simple",
   landingFinalTitle: "Begin with Noor where you are.",
   landingFinalDescription: "Open the app and choose where to begin.",
