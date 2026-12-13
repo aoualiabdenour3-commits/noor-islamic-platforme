@@ -94,7 +94,6 @@ export default function LandingPage() {
           <a href="#features">{t("landingFeaturesNav")}</a>
           <a href="#preview">{t("landingPreviewNav")}</a>
           <a href="#faq">{t("landingFaqNav")}</a>
-          <Link to="/assistant">{t("assistantNav")}</Link>
           <Link to="/support">{t("supportNav")}</Link>
         </nav>
         <LanguageToggle />
@@ -309,7 +308,6 @@ export default function LandingPage() {
           <a href="#features">{t("landingFeaturesNav")}</a>
           <a href="#preview">{t("landingPreviewNav")}</a>
           <a href="#faq">{t("landingFaqNav")}</a>
-          <Link to="/assistant">{t("assistantNav")}</Link>
           <Link to="/support">{t("supportNav")}</Link>
           <Link to="/privacy">{t("landingPrivacy")}</Link>
           <Link to="/dashboard">{t("landingOpenApp")}</Link>
