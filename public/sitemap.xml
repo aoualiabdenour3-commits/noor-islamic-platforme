@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://example.com/</loc></url>
-  <url><loc>https://example.com/quran</loc></url>
-  <url><loc>https://example.com/learn</loc></url>
-  <url><loc>https://example.com/prayer</loc></url>
-  <url><loc>https://example.com/recitations</loc></url>
+  <url><loc>https://noor-islamic-platforme-phi.vercel.app/</loc></url>
+  <url><loc>https://noor-islamic-platforme-phi.vercel.app/quran</loc></url>
+  <url><loc>https://noor-islamic-platforme-phi.vercel.app/learn</loc></url>
+  <url><loc>https://noor-islamic-platforme-phi.vercel.app/prayer</loc></url>
+  <url><loc>https://noor-islamic-platforme-phi.vercel.app/recitations</loc></url>
 </urlset>

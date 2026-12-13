@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { DEFAULT_DESCRIPTION, SITE_URL } from "../seo/site";
+import { DEFAULT_DESCRIPTION, SITE_URL, SOCIAL_IMAGE } from "../seo/site";
 import { useLanguage } from "../i18n/LanguageContext";
 
 type RouteMeta = { title: string; description: string; indexable: boolean };
@@ -185,6 +185,16 @@ function upsertMeta(name: string, content: string) {
   element.content = content;
 }
 
+function upsertPropertyMeta(property: string, content: string) {
+  let element = document.head.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
+  if (!element) {
+    element = document.createElement("meta");
+    element.setAttribute("property", property);
+    document.head.append(element);
+  }
+  element.content = content;
+}
+
 export default function PageMeta() {
   const { pathname } = useLocation();
   const { language } = useLanguage();
@@ -195,6 +205,21 @@ export default function PageMeta() {
     document.title = meta.title;
     upsertMeta("description", meta.description);
     upsertMeta("robots", meta.indexable ? "index,follow" : "noindex,follow");
+    upsertMeta("twitter:card", "summary_large_image");
+    upsertMeta("twitter:title", meta.title);
+    upsertMeta("twitter:description", meta.description);
+    upsertMeta("twitter:image", SOCIAL_IMAGE);
+    upsertMeta("twitter:image:alt", language === "ar" ? "نور، مساحة هادئة للقرآن والتعلّم الإسلامي" : "Noor, a calm space for Quran and Islamic learning");
+    upsertPropertyMeta("og:title", meta.title);
+    upsertPropertyMeta("og:description", meta.description);
+    upsertPropertyMeta("og:type", "website");
+    upsertPropertyMeta("og:site_name", "Noor | نور");
+    upsertPropertyMeta("og:url", canonicalUrl);
+    upsertPropertyMeta("og:image", SOCIAL_IMAGE);
+    upsertPropertyMeta("og:image:width", "1200");
+    upsertPropertyMeta("og:image:height", "630");
+    upsertPropertyMeta("og:image:alt", language === "ar" ? "نور، مساحة هادئة للقرآن والتعلّم الإسلامي" : "Noor, a calm space for Quran and Islamic learning");
+    upsertPropertyMeta("og:locale", language === "ar" ? "ar_AR" : "en_US");
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {

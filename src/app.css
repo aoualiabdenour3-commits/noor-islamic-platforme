@@ -120,6 +120,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--cream);
 }
 button,
@@ -145,6 +146,7 @@ button:disabled {
 
 .app-shell {
   min-height: 100vh;
+  min-height: 100svh;
   background:
     radial-gradient(circle at 96% 8%, rgba(197, 164, 93, 0.055), transparent 22rem), var(--cream);
 }
@@ -340,7 +342,7 @@ button:disabled {
   top: -4px;
   color: var(--gold);
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .hero-card {
@@ -534,7 +536,7 @@ button:disabled {
 .art-star--two {
   inset-inline-start: 260px;
   top: 54px;
-  font-size: 9px;
+  font-size: 12px;
 }
 .skeleton-line {
   height: 85px;
@@ -615,8 +617,8 @@ button:disabled {
   background: #edf2e9;
 }
 .card-icon--peach {
-  color: #9d684c;
-  background: #f6e8dc;
+  color: #527166;
+  background: #e8efeb;
 }
 .feature-card h3 {
   margin: 7px 0 4px;
@@ -792,8 +794,8 @@ button:disabled {
   color: #9c7c3c;
 }
 .quick-icon--rose {
-  background: #f4e8e2;
-  color: #986a5a;
+  background: #e8efeb;
+  color: #527166;
 }
 .quiet-note {
   margin: 22px 0 0;
@@ -907,7 +909,7 @@ button:disabled {
   color: var(--muted);
 }
 .search-shortcut {
-  font-size: 9px;
+  font-size: 12px;
   padding: 3px 6px;
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -927,7 +929,7 @@ button:disabled {
   padding: 0 13px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .filter-pills button.active {
@@ -967,7 +969,7 @@ button:disabled {
 }
 .surah-number i {
   transform: rotate(-45deg);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   color: var(--primary);
   font-weight: 800;
@@ -1079,7 +1081,7 @@ button:disabled {
   align-items: center;
   gap: 6px;
   color: var(--primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .reader-title-card {
@@ -1101,7 +1103,7 @@ button:disabled {
 .reader-title-card p {
   margin: 0;
   color: rgba(255, 255, 255, 0.68);
-  font-size: 11px;
+  font-size: 12px;
 }
 .reader-title-card p span {
   margin: 0 5px;
@@ -1124,7 +1126,7 @@ button:disabled {
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .font-tools {
   display: flex;
@@ -1178,7 +1180,7 @@ button:disabled {
   place-items: center;
   background: var(--cream);
   color: var(--primary);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
 }
 .verse-actions .icon-btn {
@@ -1292,7 +1294,7 @@ button:disabled {
   max-width: 460px;
   margin: 0;
   color: rgba(255, 255, 255, 0.68);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 .recitation-picker {
@@ -1442,7 +1444,7 @@ button:disabled {
 .next-prayer-main p {
   margin: 5px 0;
   color: rgba(255, 255, 255, 0.65);
-  font-size: 11px;
+  font-size: 12px;
 }
 .next-prayer-main p span {
   margin: 0 5px;
@@ -1551,7 +1553,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 9px;
+  font-size: 12px;
 }
 .learning-guide {
   margin-top: 12px;
@@ -1573,7 +1575,7 @@ button:disabled {
   max-width: 270px;
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 .guide-tabs {
@@ -1595,7 +1597,7 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 .guide-tabs button.active {
@@ -1627,7 +1629,7 @@ button:disabled {
 .guide-step p {
   margin: 2px 0 10px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1651,7 +1653,7 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .learn-tabs button.active {
@@ -1721,7 +1723,7 @@ button:disabled {
 }
 .story-content p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.75;
 }
 .lesson-box {
@@ -1732,7 +1734,7 @@ button:disabled {
   background: var(--cream);
 }
 .lesson-box strong {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--primary);
 }
 .lesson-box p {
@@ -1851,7 +1853,7 @@ button:disabled {
 .dua-list-meaning {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .knowledge-grid {
@@ -1887,7 +1889,7 @@ button:disabled {
 .knowledge-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -1909,7 +1911,7 @@ button:disabled {
   inset-inline-start: -3px;
   top: -3px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 12px;
 }
 .profile-user h2 {
   margin: 5px 0 3px;
@@ -1921,7 +1923,7 @@ button:disabled {
 .profile-user p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .name-field {
   height: 50px;
@@ -1983,7 +1985,7 @@ button:disabled {
   flex-direction: column;
 }
 .preference-label strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .preference-label small {
   margin-top: 2px;
@@ -1998,7 +2000,7 @@ button:disabled {
   padding: 0 8px;
   background: var(--cream);
   color: var(--ink);
-  font-size: 9px;
+  font-size: 12px;
 }
 .switch {
   width: 38px;
@@ -2069,7 +2071,7 @@ button:disabled {
   flex-direction: column;
 }
 .stat-row strong {
-  font-size: 10px;
+  font-size: 12px;
 }
 .stat-row small {
   margin-top: 2px;
@@ -2078,7 +2080,7 @@ button:disabled {
 }
 .stat-value {
   color: var(--gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 .bookmarks-section {
@@ -2170,7 +2172,7 @@ button:disabled {
   inset-inline-start: -3px;
   top: -3px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 12px;
 }
 .profile-user h2 {
   margin: 5px 0 3px;
@@ -2182,7 +2184,7 @@ button:disabled {
 .profile-user p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .name-field {
   height: 50px;
@@ -2244,7 +2246,7 @@ button:disabled {
   flex-direction: column;
 }
 .preference-label strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .preference-label small {
   margin-top: 2px;
@@ -2259,7 +2261,7 @@ button:disabled {
   padding: 0 8px;
   background: var(--cream);
   color: var(--ink);
-  font-size: 9px;
+  font-size: 12px;
 }
 .switch {
   width: 38px;
@@ -2330,7 +2332,7 @@ button:disabled {
   flex-direction: column;
 }
 .stat-row strong {
-  font-size: 10px;
+  font-size: 12px;
 }
 .stat-row small {
   margin-top: 2px;
@@ -2339,7 +2341,7 @@ button:disabled {
 }
 .stat-value {
   color: var(--gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 .bookmarks-section {
@@ -2442,7 +2444,7 @@ button:disabled {
   flex-direction: column;
 }
 .player-title strong {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink);
 }
 .player-title span {
@@ -2855,7 +2857,7 @@ input[type="range"] {
     font-size: 18px;
   }
   .welcome-strip p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .hero-card {
     min-height: 350px;
@@ -3047,7 +3049,7 @@ input[type="range"] {
 }
 .pull-cord-setting strong {
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 .noor-pull-cord {
   position: relative;
@@ -3259,7 +3261,7 @@ input[type="range"] {
 }
 .mushaf-page-heading span:last-child {
   color: #9b8048;
-  font-size: 10px;
+  font-size: 12px;
 }
 .mushaf-surah-title {
   min-height: 46px;
@@ -3415,7 +3417,7 @@ input[type="range"] {
   gap: 6px;
   color: var(--primary);
   background: var(--card);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .mushaf-control-button:disabled {
@@ -3425,14 +3427,14 @@ input[type="range"] {
   min-width: 72px;
   text-align: center;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .mushaf-hint {
   margin: -4px 0 0;
   text-align: center;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .single-page .mushaf-book {
   height: min(76vh, 800px);
@@ -3474,7 +3476,7 @@ input[type="range"] {
     padding: 13px 12px;
   }
   .mushaf-page-heading {
-    font-size: 9px;
+    font-size: 12px;
   }
   .mushaf-surah-title {
     min-height: 38px;
@@ -3521,7 +3523,7 @@ input[type="range"] {
 .prayer-location-consent {
   max-width: 290px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .prayer-location-consent a {
@@ -3534,7 +3536,7 @@ input[type="range"] {
   flex-direction: column;
   gap: 6px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .prayer-setting-field select {
   width: 100%;
@@ -3544,7 +3546,7 @@ input[type="range"] {
   padding: 0 10px;
   background: var(--cream);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 .prayer-location-button {
   white-space: nowrap;
@@ -3554,7 +3556,7 @@ input[type="range"] {
 .prayer-cache-note {
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 .prayer-location-message {
@@ -3613,7 +3615,7 @@ input[type="range"] {
 .prayer-adjustment-settings summary {
   color: var(--primary);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 .prayer-adjustment-grid {
@@ -3638,7 +3640,7 @@ input[type="range"] {
 }
 .prayer-adjustment-row strong {
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 .prayer-adjustment-row small {
   color: var(--muted);
@@ -3697,6 +3699,7 @@ input[type="range"] {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100svh;
   height: 100dvh;
   pointer-events: none;
 }
@@ -4012,6 +4015,7 @@ input[type="range"] {
 
 .onboarding-card {
   min-height: min(620px, calc(100vh - 180px));
+  min-height: min(620px, calc(100svh - 180px));
   padding: clamp(22px, 4vw, 42px);
   border: 1px solid var(--line);
   border-radius: 24px;
@@ -4532,7 +4536,7 @@ input[type="range"] {
 }
 @media (max-width: 640px) {
   .site-home-link {
-    font-size: 11px;
+    font-size: 12px;
   }
   .not-found-actions {
     flex-direction: column;
@@ -4760,7 +4764,7 @@ input[type="range"] {
   display: block;
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .assistant-message.user .assistant-message-author {
@@ -4783,7 +4787,7 @@ input[type="range"] {
 .assistant-source-list > span,
 .assistant-reference-links > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .assistant-source-list a {
@@ -4810,7 +4814,7 @@ input[type="range"] {
 }
 .assistant-source-list small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .assistant-loading p {
   display: flex;
@@ -4896,7 +4900,7 @@ input[type="range"] {
 .assistant-privacy {
   margin: 12px 22px 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .assistant-reference-links {
@@ -4905,7 +4909,7 @@ input[type="range"] {
   flex-wrap: wrap;
   align-items: center;
   gap: 7px 12px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .assistant-reference-links a {
   color: var(--primary);
@@ -6216,7 +6220,7 @@ input[type="range"] {
 .admin-table td > span {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .admin-table td a {
   display: block;
@@ -6239,7 +6243,7 @@ input[type="range"] {
   gap: 12px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .admin-tabs {
   display: flex;
@@ -6351,24 +6355,25 @@ input[type="range"] {
 }
 
 .activity-calendar-scroll {
-  overflow-x: auto;
+  overflow-x: clip;
   padding: 8px 2px 14px;
   scrollbar-color: var(--gold) transparent;
   scrollbar-width: thin;
 }
 
 .activity-calendar {
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
+  min-width: 0;
 }
 
 .activity-month-labels {
+  width: 100%;
   display: grid;
   height: 24px;
   margin-left: 31px;
   gap: 4px;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .activity-month-labels span {
@@ -6391,12 +6396,13 @@ input[type="range"] {
 .activity-weekdays {
   width: 23px;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   line-height: 12px;
   text-align: center;
 }
 
 .activity-weeks {
+  width: 100%;
   display: grid;
   gap: 4px;
 }
@@ -6409,8 +6415,8 @@ input[type="range"] {
 .activity-cell {
   position: relative;
   display: block;
-  width: 12px;
-  height: 12px;
+  width: clamp(6px, 1.15vw, 12px);
+  height: clamp(6px, 1.15vw, 12px);
   padding: 0;
   border: 1px solid rgba(7, 91, 70, 0.12);
   border-radius: 3px;
@@ -6492,7 +6498,7 @@ input[type="range"] {
   background: #17372f;
   border-radius: 7px;
   content: attr(data-tooltip);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.5;
   pointer-events: none;
@@ -6646,7 +6652,7 @@ input[type="range"] {
   gap: 6px;
   background: var(--cream);
   color: var(--primary);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -6663,7 +6669,7 @@ input[type="range"] {
 .profile-avatar-message {
   margin: 6px 0 0 !important;
   color: var(--primary) !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
 }
 
 .profile-avatar-message--error {
@@ -6713,7 +6719,7 @@ input[type="range"] {
 .noor-avatar-guest-note {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -6723,7 +6729,7 @@ input[type="range"] {
   padding: 9px 12px;
   background: rgba(168, 72, 72, 0.08);
   color: #943b3b;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   text-align: center;
 }
@@ -6749,4 +6755,35 @@ input[type="range"] {
     flex: 1;
     padding-inline: 8px;
   }
+}
+
+
+/* Shared accessibility and responsive polish */
+:where(pre, code, kbd, samp, .code-display) {
+  font-family: "DejaVu Sans Mono", "Cascadia Code", ui-monospace, monospace;
+  font-variant-numeric: slashed-zero;
+  overflow-wrap: anywhere;
+}
+:where(blockquote, .quote-block) {
+  hanging-punctuation: first;
+  padding-inline-start: 1.15em;
+  text-indent: -0.5em;
+}
+:where(button, .button, .nav-link, .mobile-nav-link, .admin-navigation-link, .admin-tabs button) {
+  white-space: nowrap;
+}
+:where(.admin-navigation, .admin-tabs) {
+  flex-wrap: wrap;
+  overflow-x: clip;
+}
+.admin-navigation-link, .admin-tabs button { flex: 1 1 auto; }
+.admin-table-wrap { overflow-x: clip; }
+.admin-table { min-width: 0; table-layout: fixed; }
+.admin-table th, .admin-table td { overflow-wrap: anywhere; padding-inline: clamp(5px, 1.5vw, 14px); }
+:where(html, body, #root, .app-shell) { max-width: 100%; overflow-x: clip; }
+@supports (height: 100svh) {
+  body, .app-shell, .assistant-shell { min-height: 100svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a, .card, .feature-card) { transition-duration: 160ms; }
 }

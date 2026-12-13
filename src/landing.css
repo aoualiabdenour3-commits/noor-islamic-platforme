@@ -1,5 +1,6 @@
 .landing-topo-surface {
   min-height: 100vh;
+  min-height: 100svh;
   background: #f8f5eb;
   color: #17372f;
 }
@@ -1297,8 +1298,8 @@
     justify-content: flex-start;
     gap: 4px;
     margin: 0;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    flex-wrap: wrap;
+    overflow-x: clip;
   }
   .landing-nav nav a {
     flex: none;
@@ -1333,3 +1334,10 @@
     margin-bottom: 38px;
   }
 }
+
+
+@media (max-width: 960px) {
+  .landing-nav nav { justify-content: flex-start; }
+  .landing-nav nav a { flex: 0 1 auto; }
+}
+.landing-feature-icon.rose { color: #527166; background: #e8efeb; }

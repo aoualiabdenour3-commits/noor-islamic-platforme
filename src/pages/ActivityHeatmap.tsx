@@ -190,7 +190,7 @@ export default function ActivityHeatmap({ userId, language }: Props) {
             <div className="activity-calendar">
               <div
                 className="activity-month-labels"
-                style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}
+                style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
                 aria-hidden="true"
               >
                 {monthLabels}
@@ -207,7 +207,7 @@ export default function ActivityHeatmap({ userId, language }: Props) {
                   aria-label={
                     language === "ar" ? "نشاط آخر ستة أشهر" : "Activity in the last six months"
                   }
-                  style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}
+                  style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
                 >
                   {weeks.map((week, weekIndex) => (
                     <div className="activity-week" key={weekIndex}>
