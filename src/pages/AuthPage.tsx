@@ -127,8 +127,8 @@ export default function AuthPage() {
     if (!configured) {
       setError(
         language === "ar"
-          ? "Supabase غير مُعدّ حاليًا. أضف متغيرات البيئة المطلوبة."
-          : "Supabase is not configured yet. Add the required environment variables.",
+          ? "خدمة الحسابات غير متاحة حاليًا. يمكنك المتابعة كضيف أو المحاولة لاحقًا."
+          : "Account services are unavailable right now. You can continue as a guest or try again later.",
       );
       setSubmitting(false);
       return;
@@ -234,8 +234,8 @@ export default function AuthPage() {
         {!configured && (
           <p className="prayer-location-message" role="status">
             {language === "ar"
-              ? "الوضع المحلي يعمل دون Supabase. يتطلب تسجيل الحساب إعداد المشروع."
-              : "Local mode works without Supabase. Account access requires project configuration."}
+              ? "يمكنك استخدام نور كضيف، أو المحاولة لاحقًا لإنشاء حساب."
+              : "You can use Noor as a guest, or try again later to create an account."}
           </p>
         )}
         <form className="auth-form" onSubmit={submit}>

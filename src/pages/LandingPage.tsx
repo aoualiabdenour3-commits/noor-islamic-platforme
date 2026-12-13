@@ -1,4 +1,12 @@
-import { ArrowLeft, BookOpen, Headphones, MoonStar, Sparkles, Sprout } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Headphones,
+  HeartHandshake,
+  MoonStar,
+  Sparkles,
+  Sprout,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import LandingPreview from "../components/LandingPreview";
 import LanguageToggle from "../components/LanguageToggle";
@@ -86,6 +94,8 @@ export default function LandingPage() {
           <a href="#features">{t("landingFeaturesNav")}</a>
           <a href="#preview">{t("landingPreviewNav")}</a>
           <a href="#faq">{t("landingFaqNav")}</a>
+          <Link to="/assistant">{t("assistantNav")}</Link>
+          <Link to="/support">{t("supportNav")}</Link>
         </nav>
         <LanguageToggle />
         <Link className="landing-nav-cta" to="/dashboard">
@@ -283,6 +293,9 @@ export default function LandingPage() {
           >
             {t("supportAction")} <ArrowLeft size={17} />
           </a>
+          <Link className="landing-support-more" to="/support">
+            <HeartHandshake size={17} /> {t("supportLearnMore")}
+          </Link>
         </section>
       </main>
       <footer className="landing-footer">
@@ -296,6 +309,8 @@ export default function LandingPage() {
           <a href="#features">{t("landingFeaturesNav")}</a>
           <a href="#preview">{t("landingPreviewNav")}</a>
           <a href="#faq">{t("landingFaqNav")}</a>
+          <Link to="/assistant">{t("assistantNav")}</Link>
+          <Link to="/support">{t("supportNav")}</Link>
           <Link to="/privacy">{t("landingPrivacy")}</Link>
           <Link to="/dashboard">{t("landingOpenApp")}</Link>
         </nav>

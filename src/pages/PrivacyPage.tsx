@@ -59,6 +59,7 @@ export default function PrivacyPage() {
           </ul>
           <p>{t("privacyDataControl")}</p>
           <p>{t("privacyOfflineContent")}</p>
+          <p>{t("privacyAccountStorage")}</p>
         </section>
 
         <section>
@@ -84,6 +85,7 @@ export default function PrivacyPage() {
               ))}
           </p>
           <p>{t("privacyNoAnalytics")}</p>
+          <p>{t("privacyAI")}</p>
         </section>
 
         <Link className="button button--green privacy-back" to="/">
