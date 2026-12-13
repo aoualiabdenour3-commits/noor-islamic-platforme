@@ -8,6 +8,7 @@ import {
   Home,
   Pause,
   Play,
+  Sparkles,
   SkipBack,
   SkipForward,
   UserRound,
@@ -26,6 +27,7 @@ const navigation = [
   { to: "/quran", key: "navQuran", icon: BookOpen },
   { to: "/learn", key: "navLearn", icon: GraduationCap },
   { to: "/prayer", key: "navExplore", icon: Compass },
+  { to: "/assistant", key: "assistantNav", icon: Sparkles },
   { to: "/profile", key: "navProfile", icon: UserRound },
 ];
 
