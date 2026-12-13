@@ -10,6 +10,8 @@ const en = {
   landingFeaturesNav: "Features",
   landingPreviewNav: "Preview",
   landingFaqNav: "FAQs",
+  assistantNav: "AI Assistant",
+  supportNav: "Support Developer",
   landingOpenApp: "Open Noor",
   landingHeroEyebrow: "A little stillness in your day",
   landingHeroTitle: "A gentler way to read the Quran, listen, and learn.",
@@ -17,7 +19,8 @@ const en = {
     "Noor brings the Quran, recitations, prayer times, and Islamic learning resources together in one calm space.",
   landingGetStarted: "Get started",
   landingDiscoverFeatures: "Explore features",
-  landingNoAccount: "No account is needed in this version; your progress stays in this browser.",
+  landingNoAccount:
+    "An account is optional; your progress stays in this browser unless you choose to sync it.",
   landingArtLabel: "Begin with one small step",
   landingScroll: "Continue exploring Noor",
   landingAboutEyebrow: "A space to return to",
@@ -25,7 +28,7 @@ const en = {
   landingAboutParagraph1:
     "Noor is an Islamic learning companion for anyone looking for an easy way to return to the Quran and build a meaningful daily habit.",
   landingAboutParagraph2:
-    "Read at your own pace, keep your place, listen when a recitation is available, and explore stories and duas. The current app does not require an account.",
+    "Read at your own pace, keep your place, listen when a recitation is available, and explore stories and duas. You can explore without an account or sign in to sync selected details.",
   landingAboutLink: "Explore the app",
   landingFeaturesEyebrow: "For everyday learning",
   landingFeaturesTitle: "Everything you need to begin.",
@@ -52,11 +55,13 @@ const en = {
   landingStep1Title: "Visit Noor",
   landingStep1Text: "Open it whenever you want a moment to read or learn.",
   landingStep2Title: "Open the app",
-  landingStep2Text: "This version does not ask you to register or create an account.",
+  landingStep2Text:
+    "Explore as a guest, or create an account if you would like to sync selected details.",
   landingStep3Title: "Choose what you need",
   landingStep3Text: "Browse surahs, listen to available recitations, or explore stories and duas.",
   landingStep4Title: "Keep learning",
-  landingStep4Text: "Your reading place and preferences stay in this browser.",
+  landingStep4Text:
+    "Your reading place and preferences stay in this browser, with selected details synced if you sign in.",
   landingFaqEyebrow: "Helpful information",
   landingFaqTitle: "Questions and answers.",
   faqWhatQuestion: "What is Noor?",
@@ -64,7 +69,7 @@ const en = {
     "Noor is a calm place to read the Quran, listen to recitations, follow prayer times, and explore duas, stories, and Islamic learning.",
   faqFreeQuestion: "Is Noor free?",
   faqFreeAnswer:
-    "This version requires no account, payment, or subscription. Quran.com provides Quran text and available recitations, and AlAdhan calculates prayer times.",
+    "No account is needed to explore Noor. Accounts are optional, with no subscription; Quran.com provides Quran text and available recitations, and AlAdhan calculates prayer times.",
   faqChildrenQuestion: "Can children use Noor?",
   faqChildrenAnswer:
     "Children can explore the Quran, stories, duas, and learning cards with a parent. Noor does not currently include a dedicated children’s mode or a children’s prayer course.",
@@ -76,10 +81,10 @@ const en = {
     "Noor’s interface is available in Arabic and English. Quran text remains Arabic in both languages, with an English translation available for verses.",
   faqAccountQuestion: "Do I need an account?",
   faqAccountAnswer:
-    "No. There are no accounts or syncing; your preferences and reading place are saved only in this browser.",
+    "No. You can continue as a guest. If you create an account, selected details such as saved verses, reading position, and preferences can sync.",
   faqPrivacyQuestion: "What data does Noor collect?",
   faqPrivacyAnswer:
-    "Noor does not use analytics or tracking tools. Your data stays on your device; location coordinates are sent to AlAdhan when calculating prayer times. Read the Privacy Policy.",
+    "Noor does not use analytics or tracking tools. Guest data stays on your device; selected account details sync if you choose to sign in. Questions sent to the AI assistant are processed by OpenAI. Read the Privacy Policy.",
   landingFinalEyebrow: "Your next step can be simple",
   landingFinalTitle: "Begin with Noor where you are.",
   landingFinalDescription: "Open the app and choose where to begin.",
@@ -115,10 +120,12 @@ const en = {
   playerVolume: "Volume",
   privacyTitle: "Privacy Policy",
   privacyIntro:
-    "Noor runs in your browser. There are no accounts, and we do not ask for your name or email address.",
+    "Noor works in your browser and can be explored without an account. If you choose to create one, your email is handled by our account provider and selected profile details can sync.",
   privacyStoredTitle: "What is stored on your device?",
   privacyStoredIntro:
     "Your preferences and progress are stored locally in this browser. Noor currently uses these keys:",
+  privacyAccountStorage:
+    "If you sign in, Noor also stores your email with its account provider and may sync your display name, language and reading preferences, saved verses, reading position, and selected onboarding preferences to your account. You can delete your account from Account settings.",
   privacyNoorLanguage: "Selected language",
   privacyDarkMode: "Light or dark appearance",
   privacyDisplayName: "The display name you choose",
@@ -152,7 +159,9 @@ const en = {
   privacyPrayerSource:
     "Prayer times are calculated by AlAdhan. When you select a city or share your device location, its coordinates are sent to AlAdhan to calculate the times.",
   privacyNoAnalytics:
-    "The app includes no analytics, advertising, or tracking tools. It only uses local browser storage and the Quran and prayer-time services described above.",
+    "The app includes no analytics, advertising, or tracking tools. Depending on which features you use, it connects to the Quran, prayer-time, account, and AI services described above.",
+  privacyAI:
+    "If you use Noor Assistant, your question and up to the 10 most recent chat messages are sent to Google Gemini to generate a response. Noor does not save chat messages. Avoid including personal or sensitive information. AI answers may be inaccurate and should not be treated as religious rulings.",
   privacyBack: "Back to Noor",
   privacyPageTitle: "Privacy and data",
   profilePrivacyLink: "Read the Privacy Policy",
@@ -287,6 +296,33 @@ const en = {
   supportPaymentMethods:
     "Available payment methods on the support page: Edahabia, CIB, and PayPal.",
   supportAction: "Support Noor",
+  supportLearnMore: "Learn how your support helps",
+  assistantTitle: "Ask Noor",
+  assistantSubtitle: "A thoughtful place to explore questions about Islam.",
+  assistantDisclaimer:
+    "AI can make mistakes. This is for general learning, not a fatwa or a substitute for a qualified scholar. Please verify religious references.",
+  assistantPrivacyNotice:
+    "Your question and recent chat messages are sent to our AI provider to create a reply. Avoid sharing personal or sensitive information. Chats are not saved by Noor.",
+  assistantWelcome: "Assalamu alaikum. What would you like to learn about today?",
+  assistantPrompt1: "What does the Quran say about patience?",
+  assistantPrompt2: "How can I begin reading the Quran daily?",
+  assistantPrompt3: "What is the meaning of ihsan?",
+  assistantInputLabel: "Your question",
+  assistantInputPlaceholder: "Ask a question about Islam…",
+  assistantSend: "Send question",
+  assistantSending: "Preparing a response…",
+  assistantError: "The assistant is unavailable right now. Please try again later.",
+  assistantEmpty: "Write a question first.",
+  assistantClear: "Start a new conversation",
+  assistantYou: "You",
+  assistantName: "Noor Assistant",
+  assistantSources: "References",
+  supportPageEyebrow: "A gift that keeps Noor growing",
+  supportPageTitle: "Support the developer",
+  supportPageDescription:
+    "Noor is built with care as an independent project. Your support helps with development, hosting, and future improvements.",
+  supportTransparency:
+    "Contributions are handled by Da3amni. Noor does not collect or store payment details.",
   onboardingTitle: "Your Noor journey starts here",
   onboardingWelcome: "Welcome to NOOR – Your companion on your journey of faith.",
   onboardingDescription:
