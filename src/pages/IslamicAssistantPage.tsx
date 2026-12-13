@@ -195,7 +195,7 @@ export default function IslamicAssistantPage() {
           <a href="https://sunnah.com/" target="_blank" rel="noreferrer">Sunnah.com</a>
           <a href="https://dorar.net/" target="_blank" rel="noreferrer">Dorar.net</a>
           <a href="https://hadeethenc.com/en/home" target="_blank" rel="noreferrer">HadeethEnc</a>
-          <a href="https://tanzil.net/" target="_blank" rel="noreferrer">Tanzil</a>
+          <a href="https://tanzil.net/#92:15" target="_blank" rel="noreferrer">Tanzil · 92:15</a>
         </nav>
         <p className="assistant-privacy">
           {t("assistantPrivacyNotice")} <Link to="/privacy">{t("landingPrivacy")}</Link>
