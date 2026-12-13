@@ -302,7 +302,7 @@ const en = {
   assistantDisclaimer:
     "AI can make mistakes. This is for general learning, not a fatwa or a substitute for a qualified scholar. Please verify religious references.",
   assistantPrivacyNotice:
-    "Your question and recent chat messages are sent to our AI provider to create a reply. Avoid sharing personal or sensitive information. Chats are not saved by Noor.",
+    "Your question and recent chat messages are sent to Google Gemini, and the latest question is searched in HadeethEnc for matching hadith. Avoid sharing personal or sensitive information. Noor does not save chats.",
   assistantWelcome: "Assalamu alaikum. What would you like to learn about today?",
   assistantPrompt1: "What does the Quran say about patience?",
   assistantPrompt2: "How can I begin reading the Quran daily?",

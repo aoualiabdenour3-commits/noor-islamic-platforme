@@ -1,4 +1,5 @@
 type ChatMessage = { role: "user" | "assistant"; content: string };
+type Source = { title: string; text: string; url: string; attribution: string };
 type RequestLike = {
   method?: string;
   body?: unknown;
@@ -35,6 +36,57 @@ function responseText(data: unknown): string {
     .filter(Boolean)
     .join("\n\n")
     .trim();
+}
+
+async function geminiText(apiKey: string, contents: unknown, system: string, maxOutputTokens: number) {
+  const upstream = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || "gemini-3.8-flash")}:generateContent`,
+    {
+      method: "POST",
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents,
+        generationConfig: { maxOutputTokens, temperature: 0.1 },
+      }),
+      signal: AbortSignal.timeout(30_000),
+    },
+  );
+  const data: unknown = await upstream.json();
+  if (!upstream.ok) throw new Error("Assistant provider request failed");
+  return responseText(data);
+}
+
+async function findHadeethSources(question: string, language: string): Promise<Source[]> {
+  try {
+    const url = new URL("https://hadeethenc.com/api/v1/hadeeths/search/");
+    url.searchParams.set("phrase", question.slice(0, 180));
+    url.searchParams.set("language", language === "Arabic" ? "ar" : "en");
+    const response = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+    if (!response.ok) return [];
+    const payload: unknown = await response.json();
+    const rows = Array.isArray(payload)
+      ? payload
+      : payload && typeof payload === "object" && Array.isArray((payload as { data?: unknown }).data)
+        ? (payload as { data: unknown[] }).data
+        : [];
+    return rows.slice(0, 3).flatMap((row): Source[] => {
+      if (!row || typeof row !== "object") return [];
+      const item = row as Record<string, unknown>;
+      const id = item.id ?? item.hadeeth_id;
+      const title = typeof item.title === "string" ? item.title : "Prophetic Hadith";
+      const text = typeof item.hadeeth === "string" ? item.hadeeth : typeof item.hadith_text === "string" ? item.hadith_text : "";
+      const attribution = typeof item.attribution === "string" ? item.attribution : "HadeethEnc.com";
+      const externalUrl = typeof item.url === "string" && item.url.startsWith("https://hadeethenc.com/")
+        ? item.url
+        : `https://hadeethenc.com/${language === "Arabic" ? "ar" : "en"}/browse/hadith/${encodeURIComponent(String(id ?? ""))}`;
+      return id !== undefined && text.trim()
+        ? [{ title, text, url: externalUrl, attribution }]
+        : [];
+    });
+  } catch {
+    return [];
+  }
 }
 
 export default async function handler(req: RequestLike, res: ResponseLike) {
@@ -93,33 +145,33 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
   if (!apiKey) return res.status(503).json({ error: "Assistant is not configured" });
 
   const language = payload.language === "ar" ? "Arabic" : "English";
-  const instructions = `You are Noor Assistant, a respectful Islamic learning assistant. Reply in ${language}. Give a clear, calm, well-structured answer suitable for general education. When relevant, cite Quran passages by surah and verse and authentic hadith with collection and reference. Never invent, guess, or misattribute a quotation or reference; if uncertain, say so and omit it. Distinguish Quran, hadith, and scholarly explanation. Note recognized differences of opinion where relevant. Do not issue binding fatwas or present yourself as a scholar; for personal rulings, direct the user to a qualified scholar they trust. Avoid sectarian language. Never claim a citation was verified if it was not. Keep the answer concise and include a short references section only for references you can state confidently.`;
 
   try {
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || "gemini-3.8-flash")}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": apiKey,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: instructions }] },
-          contents: messages.map((message) => ({
-            role: message.role === "assistant" ? "model" : "user",
-            parts: [{ text: message.content }],
-          })),
-          generationConfig: { maxOutputTokens: 900, temperature: 0.3 },
-        }),
-        signal: AbortSignal.timeout(30_000),
-      },
+    const latestQuestion = messages[messages.length - 1].content;
+    const classification = await geminiText(
+      apiKey,
+      messages.slice(-4).map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: [{ text: message.content }] })).concat([{ role: "user", parts: [{ text: `Classify this latest request as ISLAMIC only if it concerns Islam, the Quran, hadith, Muslim worship, Islamic history, ethics, or Muslim life. A greeting or brief follow-up in the ongoing Islamic conversation counts as ISLAMIC. Output exactly ISLAMIC or OTHER. Latest request: ${latestQuestion}` }] }]),
+      "You are a strict topic classifier. Do not answer the user. Output exactly one label: ISLAMIC or OTHER.",
+      8,
     );
-    const data: unknown = await upstream.json();
-    if (!upstream.ok) return res.status(502).json({ error: "Assistant provider request failed" });
-    const answer = responseText(data);
+    if (classification.trim().toUpperCase() !== "ISLAMIC") {
+      const refusal = language === "Arabic"
+        ? "أنا مساعد نور للأسئلة الإسلامية فقط. يمكنني المساعدة في القرآن والحديث والعبادة والتاريخ والأخلاق والحياة الإسلامية."
+        : "I’m Noor, an assistant for Islamic topics only. I can help with questions about the Quran, hadith, worship, Islamic history, ethics, and Muslim life.";
+      return res.status(200).json({ answer: refusal, sources: [] });
+    }
+
+    const sources = await findHadeethSources(latestQuestion, language);
+    const sourceContext = sources.length
+      ? `Verified source results from HadeethEnc (quote only verbatim if quoting; do not alter the supplied text or grade):\n${sources.map((source, index) => `[${index + 1}] ${source.title}\n${source.text}\nAttribution: ${source.attribution}\nURL: ${source.url}`).join("\n\n")}`
+      : "No matching hadith record was retrieved from HadeethEnc. Do not imply that any hadith was checked in that source.";
+    const instructions = `You are Noor Assistant, a respectful assistant restricted to Islamic matters. Reply in ${language}. If the latest request is not substantially Islamic, politely refuse and briefly restate your scope. Answer Islamic questions with clear, calm general education. Use the provided source results as the only verified retrieved hadith evidence; any cited or quoted record must match its supplied text and URL. Do not infer authenticity or a grade. Do not claim you searched Sunnah.com or Dorar.net. You may cite a Quran passage only if confident of its surah and verse; link Quran references using https://tanzil.net/#SURAH:VERSE. Never invent, guess, or misattribute a quotation or reference. Distinguish scripture, hadith, and explanation. Note recognized differences of opinion where relevant. Do not issue binding fatwas or present yourself as a scholar; for personal rulings, direct the user to a qualified scholar they trust. Avoid sectarian language. Keep concise.\n\n${sourceContext}`;
+    const answer = await geminiText(apiKey, messages.map((message) => ({
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ text: message.content }],
+    })), instructions, 900);
     if (!answer) return res.status(502).json({ error: "Assistant returned an empty response" });
-    return res.status(200).json({ answer });
+    return res.status(200).json({ answer, sources });
   } catch {
     return res.status(502).json({ error: "Assistant provider is unavailable" });
   }

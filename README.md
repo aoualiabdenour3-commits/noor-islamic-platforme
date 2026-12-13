@@ -53,7 +53,7 @@ npm install
 npm run dev
 ```
 
-The AI assistant runs through the Vercel function at `/api/islamic-assistant`. Configure `GEMINI_API_KEY` as a server-only environment variable in Vercel before enabling assistant replies; never use a `VITE_` prefix for this secret. Optionally set `GEMINI_MODEL` to choose a supported model. Questions and up to 10 recent messages are sent to Google Gemini for response generation, and Noor does not save chat history. Local Vite development does not run Vercel functions; use `vercel dev` to exercise the assistant locally.
+The AI assistant runs through the Vercel function at `/api/islamic-assistant`. Configure `GEMINI_API_KEY` as a server-only environment variable in Vercel; never use a `VITE_` prefix for this secret. Optionally set `GEMINI_MODEL` to choose a supported model. A topic check limits replies to Islamic matters. Up to 10 recent messages are sent to Google Gemini; the latest question is also sent to HadeethEnc's public search API, and matching source text is shown with attribution. Noor does not save chat history. Sunnah.com API and Dorar API content are not queried unless their respective access credentials are approved and configured. Local Vite development does not run Vercel functions; use `vercel dev` to exercise the assistant locally.
 
 ## Checks
 

@@ -10,7 +10,8 @@ import {
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
+type AssistantSource = { title: string; text: string; url: string; attribution: string };
+type ChatMessage = { role: "user" | "assistant"; content: string; sources?: AssistantSource[] };
 
 export default function IslamicAssistantPage() {
   const { language, t } = useLanguage();
@@ -49,11 +50,11 @@ export default function IslamicAssistantPage() {
             .filter((message, index) => !(index === 0 && message.role === "assistant")),
         }),
       });
-      const data = (await response.json()) as { answer?: unknown };
+      const data = (await response.json()) as { answer?: unknown; sources?: AssistantSource[] };
       if (!response.ok || typeof data.answer !== "string" || !data.answer.trim()) {
         throw new Error("Assistant request failed");
       }
-      setMessages((current) => [...current, { role: "assistant", content: data.answer as string }]);
+      setMessages((current) => [...current, { role: "assistant", content: data.answer as string, sources: data.sources ?? [] }]);
     } catch {
       setMessages(messages);
       setQuestion(trimmed);
@@ -133,6 +134,18 @@ export default function IslamicAssistantPage() {
                   {message.role === "user" ? t("assistantYou") : t("assistantName")}
                 </span>
                 <p>{message.content}</p>
+                {message.role === "assistant" && message.sources && message.sources.length > 0 && (
+                  <div className="assistant-source-list">
+                    <span>{language === "ar" ? "مصادر تم استرجاعها" : "Retrieved source references"}</span>
+                    {message.sources.map((source) => (
+                      <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>
+                        <strong>{source.title}</strong>
+                        <span>{source.text}</span>
+                        <small>{source.attribution} · {language === "ar" ? "النص الأصلي" : "Original source text"}</small>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </article>
             ))
           )}
@@ -177,6 +190,13 @@ export default function IslamicAssistantPage() {
           </button>
         </form>
         <p className="assistant-disclaimer">{t("assistantDisclaimer")}</p>
+        <nav className="assistant-reference-links" aria-label={language === "ar" ? "المصادر الإسلامية" : "Islamic sources"}>
+          <span>{language === "ar" ? "مصادر موثوقة" : "Source libraries"}</span>
+          <a href="https://sunnah.com/" target="_blank" rel="noreferrer">Sunnah.com</a>
+          <a href="https://dorar.net/" target="_blank" rel="noreferrer">Dorar.net</a>
+          <a href="https://hadeethenc.com/en/home" target="_blank" rel="noreferrer">HadeethEnc</a>
+          <a href="https://tanzil.net/" target="_blank" rel="noreferrer">Tanzil</a>
+        </nav>
         <p className="assistant-privacy">
           {t("assistantPrivacyNotice")} <Link to="/privacy">{t("landingPrivacy")}</Link>
         </p>
