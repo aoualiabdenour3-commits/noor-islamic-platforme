@@ -1,6 +1,6 @@
 # Noor (نور)
 
-Noor is an Arabic-first, responsive Quran and Islamic learning web app built with React 18, TypeScript, Vite, React Router, Tailwind CSS, and Lucide. It has a public bilingual landing page and a local-first application. The current app has **no accounts, registration, or sign-in**; the public calls to action open the existing dashboard.
+Noor is an Arabic-first, responsive Quran and Islamic learning web app built with React 18, TypeScript, Vite, React Router, Tailwind CSS, and Lucide. It has a public bilingual landing page and a local-first application. Noor can be explored as a guest; account sign-in is optional and syncs selected profile settings, saved verses, and reading progress.
 
 ## Features
 
@@ -12,9 +12,11 @@ Noor is an Arabic-first, responsive Quran and Islamic learning web app built wit
 - Verse copy/share and a downloadable share-card image
 - Prayer times from AlAdhan, 58 Algerian wilayas, optional geolocation, Qibla bearing and device compass, Hijri date, countdown, check-ins, and opt-in reminders while the app is open
 - Learning stories with source references, short quizzes, categorized adhkar, local tasbih counters, and educational cards
-- Profile preferences, local bookmarks, privacy page, and a clear-data control
+- Bilingual Noor AI assistant for general Islamic learning, with citations when the assistant can provide them confidently and a clear scholarly guidance disclaimer
+- Profile and account preferences, local bookmarks, optional account sync, privacy page, and data controls
 - PWA shell caching and responsive layout
 - Support Noor link to the creator's Da3amni page; payments are handled by Da3amni, not Noor
+- Dedicated support page and bilingual assistant page
 
 Learning material is a short introduction, not a religious ruling. Review the release checklist in [`CONTENT_REVIEW.md`](CONTENT_REVIEW.md) with a qualified reviewer before publishing educational content.
 
@@ -31,15 +33,18 @@ Learning material is a short introduction, not a religious ruling. Review the re
 | `/recitations` | Recitation browser             | Noindex                             |
 | `/profile`     | Local profile and preferences  | Noindex                             |
 | `/privacy`     | Privacy and storage disclosure | Noindex                             |
+| `/account`     | Account and profile settings   | Noindex                             |
+| `/assistant`   | AI Islamic learning assistant  | Noindex                             |
+| `/support`     | Developer support page         | Indexable                           |
 | `*`            | Arabic not-found page          | Noindex                             |
 
 ## Local data and privacy
 
-Noor does not create accounts. Preferences and progress stay in this browser. The active `localStorage` keys are `noor.language`, `noor.darkMode`, `noor.displayName`, `noor.bookmarks`, `noor.progress`, `noor.prayers`, `noor.favorites`, `noor.fontSize`, `noor.audioResume`, `noor.prayerTimesCache`, `noor.prayerLocation`, `noor.prayerMethod`, `noor.prayerAdjustments`, `noor.wird`, `noor.showTranslation`, `noor.translationLanguage`, `noor.lineHeight`, `noor.readerTheme`, `noor.prayerReminderSettings`, `noor.prayerReminded`, and `noor.adhkarProgress`.
+Guests keep preferences and progress in this browser. Optional signed-in accounts can sync selected preferences, bookmarks, and reading progress. The active `localStorage` keys are `noor.language`, `noor.darkMode`, `noor.displayName`, `noor.bookmarks`, `noor.progress`, `noor.prayers`, `noor.favorites`, `noor.fontSize`, `noor.audioResume`, `noor.prayerTimesCache`, `noor.prayerLocation`, `noor.prayerMethod`, `noor.prayerAdjustments`, `noor.wird`, `noor.showTranslation`, `noor.translationLanguage`, `noor.lineHeight`, `noor.readerTheme`, `noor.prayerReminderSettings`, `noor.prayerReminded`, and `noor.adhkarProgress`.
 
 The Quran offline cache uses IndexedDB (`noor-quran-offline`) for up to five Surahs. The service worker separately caches the app shell. “Clear my data” removes all `localStorage` keys beginning with `noor.`; browser-managed IndexedDB and service-worker caches can also be cleared from browser site settings.
 
-Quran text, translations, reciter metadata, search results, and audio URLs come from [Quran.com](https://quran.com/developers). Prayer timings use [AlAdhan](https://aladhan.com/prayer-times-api). When a user selects a city or explicitly shares device location, its coordinates are sent to AlAdhan to calculate prayer times. The app contains no analytics, advertising, or tracking scripts. See `/privacy` for the user-facing disclosure.
+Quran text, translations, reciter metadata, search results, and audio URLs come from [Quran.com](https://quran.com/developers). Prayer timings use [AlAdhan](https://aladhan.com/prayer-times-api). When a user selects a city or explicitly shares device location, its coordinates are sent to AlAdhan to calculate prayer times. Assistant questions and up to 10 recent messages are sent to OpenAI; Noor does not save chat history. The app contains no analytics, advertising, or tracking scripts. See `/privacy` for the user-facing disclosure.
 
 ## Development
 
@@ -47,6 +52,8 @@ Quran text, translations, reciter metadata, search results, and audio URLs come 
 npm install
 npm run dev
 ```
+
+The AI assistant runs through the Vercel function at `/api/islamic-assistant`. Configure `GEMINI_API_KEY` as a server-only environment variable in Vercel before enabling assistant replies; never use a `VITE_` prefix for this secret. Optionally set `GEMINI_MODEL` to choose a supported model. Questions and up to 10 recent messages are sent to Google Gemini for response generation, and Noor does not save chat history. Local Vite development does not run Vercel functions; use `vercel dev` to exercise the assistant locally.
 
 ## Checks
 
