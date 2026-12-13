@@ -2600,7 +2600,7 @@ input[type="range"] {
     box-shadow: 0 12px 34px rgba(21, 56, 44, 0.18);
     backdrop-filter: blur(16px);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     transform: translateX(-50%);
   }
   .mobile-nav-link {

@@ -48,12 +48,12 @@ function RoutedApp() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/assistant" element={<IslamicAssistantPage />} />
         <Route path="/support" element={<SupportPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/auth/callback" element={<AuthPage />} />
         <Route path="/auth/:mode" element={<AuthPage />} />
         <Route element={<AppLayout />}>
+          <Route path="/assistant" element={<IslamicAssistantPage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route
             path="/dashboard"
