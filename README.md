@@ -44,7 +44,7 @@ Guests keep preferences and progress in this browser. Optional signed-in account
 
 The Quran offline cache uses IndexedDB (`noor-quran-offline`) for up to five Surahs. The service worker separately caches the app shell. “Clear my data” removes all `localStorage` keys beginning with `noor.`; browser-managed IndexedDB and service-worker caches can also be cleared from browser site settings.
 
-Quran text, translations, reciter metadata, search results, and audio URLs come from [Quran.com](https://quran.com/developers). Prayer timings use [AlAdhan](https://aladhan.com/prayer-times-api). When a user selects a city or explicitly shares device location, its coordinates are sent to AlAdhan to calculate prayer times. Assistant questions and up to 10 recent messages are sent to OpenAI; Noor does not save chat history. The app contains no analytics, advertising, or tracking scripts. See `/privacy` for the user-facing disclosure.
+Quran text, translations, reciter metadata, search results, and audio URLs come from [Quran.com](https://quran.com/developers). Prayer timings use [AlAdhan](https://aladhan.com/prayer-times-api). When a user selects a city or explicitly shares device location, its coordinates are sent to AlAdhan to calculate prayer times. Assistant questions and up to 10 recent messages are sent to Google Gemini; Noor does not save chat history. The app contains no analytics, advertising, or tracking scripts. See `/privacy` for the user-facing disclosure.
 
 ## Development
 
