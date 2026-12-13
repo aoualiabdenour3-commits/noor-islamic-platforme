@@ -518,7 +518,7 @@
   border: 8px solid #17372f;
   border-radius: 22px;
   background: #f8f5eb;
-  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 24px 55px rgba(4, 35, 28, 0.25);
 }
 .landing-device-top {
   height: 25px;
@@ -1040,7 +1040,7 @@
 .landing-button-primary {
   color: #075b46;
   background: #fffdfa;
-  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 9px 22px rgba(7, 91, 70, 0.18);
 }
 .landing-button-primary:hover {
   color: #063d32;

@@ -107,7 +107,7 @@
   --muted: #aec0b5;
   --line: rgba(215, 187, 121, 0.15);
   --card: #173128;
-  --shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+  --shadow: 0 14px 34px rgba(4, 35, 28, 0.34);
 }
 
 * {
@@ -2016,7 +2016,7 @@ button:disabled {
   height: 16px;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 5px rgba(6, 61, 50, 0.12);
   transition: 180ms ease;
 }
 .switch.on {
@@ -2277,7 +2277,7 @@ button:disabled {
   height: 16px;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 5px rgba(6, 61, 50, 0.12);
   transition: 180ms ease;
 }
 .switch.on {
@@ -3229,12 +3229,12 @@ input[type="range"] {
 .mushaf-leaf-left {
   inset-inline-end: 0;
   border-inline-start: 1px solid rgba(135, 117, 76, 0.25);
-  box-shadow: inset -8px 0 12px -12px rgba(0, 0, 0, 0.4);
+  box-shadow: inset -8px 0 12px -12px rgba(6, 61, 50, 0.32);
 }
 .mushaf-leaf-right {
   inset-inline-start: 0;
   border-inline-end: 1px solid rgba(135, 117, 76, 0.25);
-  box-shadow: inset 8px 0 12px -12px rgba(0, 0, 0, 0.4);
+  box-shadow: inset 8px 0 12px -12px rgba(6, 61, 50, 0.32);
 }
 .mushaf-paper-content {
   position: relative;
