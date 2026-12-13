@@ -11,8 +11,15 @@ import {
 import { prayers } from "../data/content";
 import { getLocalDate, getSavedPrayerLocation } from "../services/prayer";
 import { fetchChapterAudio, fetchChapters } from "../services/quran";
+import { audioResumeKey, fetchRecitationAudio, QuranAudioApiError } from "../services/quranAudio";
 import { readStorage, writeStorage } from "../services/storage";
-import type { AudioResumeEntry, Chapter, PlayerTrack, VerseBookmark } from "../types";
+import type {
+  AudioResumeEntry,
+  Chapter,
+  PlayerTrack,
+  QuranAudioSelection,
+  VerseBookmark,
+} from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useAuth } from "./AuthContext";
 import {
@@ -54,6 +61,7 @@ type AppContextValue = {
   resumePosition: number | null;
   setResumePosition: (position: number | null) => void;
   playChapter: (reciterId: number, reciterName: string, surahId: number) => Promise<void>;
+  playRecitation: (selection: QuranAudioSelection, surahId: number) => Promise<void>;
   playAdjacent: (direction: -1 | 1) => void;
 };
 
@@ -237,10 +245,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setIsPlaying(false);
       try {
         const url = await fetchChapterAudio(reciterId, surahId);
-        const nextTrack = { reciterId, reciterName, surahId, surahName: chapter.name_simple, url };
+        const nextTrack = {
+          reciterId,
+          reciterName,
+          surahId,
+          surahName: chapter.name_simple,
+          url,
+          provider: "quran.com" as const,
+          creditText: "Quran.com",
+          creditUrl: "https://quran.com/",
+        };
         setTrack(nextTrack);
-        const saved = readStorage<Record<number, AudioResumeEntry>>("noor.audioResume", {});
-        const resume = saved[surahId];
+        const saved = readStorage<Record<string, AudioResumeEntry>>("noor.audioResume", {});
+        const resume = saved[audioResumeKey(nextTrack)];
         if (resume?.reciterId === reciterId && resume.url === url && resume.position > 5) {
           setResumePosition(resume.position);
         }
@@ -254,13 +271,87 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [chapters, t],
   );
 
+  const playRecitation = useCallback(
+    async (selection: QuranAudioSelection, surahId: number) => {
+      const chapter = chapters.find((item) => item.id === surahId);
+      if (!chapter || !selection.availableSurahs.includes(surahId)) {
+        setPlayerError(t("audioChapterUnavailable"));
+        return;
+      }
+      setPlayerLoading(true);
+      setPlayerError("");
+      setResumePosition(null);
+      setIsPlaying(false);
+      try {
+        const url = await fetchRecitationAudio(selection.recitationCode, surahId);
+        const nextTrack: PlayerTrack = {
+          provider: "mp3quran",
+          reciterCode: selection.reciterCode,
+          reciterName: selection.reciterName,
+          recitationCode: selection.recitationCode,
+          riwayahName: selection.riwayahName,
+          style: selection.style,
+          availableSurahs: selection.availableSurahs,
+          surahId,
+          surahName: language === "ar" ? chapter.name_arabic : chapter.translated_name.name,
+          url,
+          creditText: "MP3Quran.net",
+          creditUrl: selection.creditUrl,
+        };
+        setTrack(nextTrack);
+        const saved = readStorage<Record<string, AudioResumeEntry>>("noor.audioResume", {});
+        const resume = saved[audioResumeKey(nextTrack)];
+        if (resume?.url === url && resume.position > 5) setResumePosition(resume.position);
+        setIsPlaying(true);
+      } catch (error) {
+        if (error instanceof QuranAudioApiError && error.status === 404) {
+          setPlayerError(t("audioTrackMissing"));
+        } else if (error instanceof QuranAudioApiError && error.status === 429) {
+          setPlayerError(t("audioProviderBusy"));
+        } else if (error instanceof QuranAudioApiError && error.status === 503) {
+          setPlayerError(t("audioSourceMaintenance"));
+        } else {
+          setPlayerError(t("audioLoadError"));
+        }
+      } finally {
+        setPlayerLoading(false);
+      }
+    },
+    [chapters, language, t],
+  );
+
   const playAdjacent = useCallback(
     (direction: -1 | 1) => {
       if (!track) return;
+      if (track.provider === "mp3quran" && track.recitationCode) {
+        const available = track.availableSurahs ?? [];
+        const nextId = available
+          .filter((surahId) =>
+            direction === 1 ? surahId > track.surahId : surahId < track.surahId,
+          )
+          .sort((a, b) => (direction === 1 ? a - b : b - a))[0];
+        if (nextId) {
+          void playRecitation(
+            {
+              reciterCode: track.reciterCode ?? "",
+              reciterName: track.reciterName,
+              recitationCode: track.recitationCode,
+              riwayahName: track.riwayahName ?? "",
+              style: track.style ?? null,
+              availableSurahs: available,
+              creditUrl: track.creditUrl ?? "https://www.mp3quran.net/eng",
+            },
+            nextId,
+          );
+        }
+        return;
+      }
       const nextId = Math.min(114, Math.max(1, track.surahId + direction));
-      if (nextId !== track.surahId) void playChapter(track.reciterId, track.reciterName, nextId);
+      if (nextId !== track.surahId && track.reciterId !== undefined) {
+        void playChapter(track.reciterId, track.reciterName, nextId);
+      }
     },
-    [playChapter, track],
+    [playChapter, playRecitation, track],
   );
 
   const value = useMemo<AppContextValue>(
@@ -292,6 +383,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       resumePosition,
       setResumePosition,
       playChapter,
+      playRecitation,
       playAdjacent,
     }),
     [
@@ -308,6 +400,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLanguage,
       playAdjacent,
       playChapter,
+      playRecitation,
       playerError,
       playerLoading,
       prayerMarks,

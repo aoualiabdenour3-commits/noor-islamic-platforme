@@ -118,6 +118,7 @@ const en = {
   playerNext: "Next surah",
   playerProgress: "Track progress",
   playerVolume: "Volume",
+  playerSpeed: "Playback speed",
   privacyTitle: "Privacy Policy",
   privacyIntro:
     "Noor works in your browser and can be explored without an account. If you choose to create one, your email is handled by our account provider and selected profile details can sync.",
@@ -133,6 +134,8 @@ const en = {
   privacyProgress: "Reading place",
   privacyPrayers: "Completed prayer marks by date",
   privacyFavorites: "Favorite reciters",
+  privacyFavoriteRecitations: "Saved reciter and surah favorites",
+  privacyAudioSpeed: "Selected recitation playback speed",
   privacyFontSize: "Selected Quran font size",
   privacyAudioResume: "Last recitation and resume position per surah",
   privacyPrayerTimesCache: "Cached prayer times",
@@ -155,7 +158,7 @@ const en = {
     "You can remove all Noor keys from this browser using the Clear my data button on your Profile page.",
   privacyExternalTitle: "External services",
   privacyQuranSource:
-    "Quran text, reciter lists, and audio URLs are loaded from Quran.com. Reading or playing a recitation connects your browser to Quran.com services; audio may stream from their servers.",
+    "Quran text, translations, and some reciter preferences are loaded from Quran.com. The reciter library, riwayahs, and recitation links are loaded from MP3Quran.net. Playing a track connects your browser to MP3Quran to stream it directly; Noor does not save an audio copy.",
   privacyPrayerSource:
     "Prayer times are calculated by AlAdhan. When you select a city or share your device location, its coordinates are sent to AlAdhan to calculate the times.",
   privacyNoAnalytics:
@@ -287,6 +290,9 @@ const en = {
   chaptersLoadError: "The surah list could not load. Check your connection and try again.",
   audioChapterUnavailable: "Surah details are not available right now.",
   audioLoadError: "This recitation could not load. Try another reciter or surah.",
+  audioTrackMissing: "No recording is available for this surah. Choose another track.",
+  audioProviderBusy: "The audio source is busy. Wait a moment, then try again.",
+  audioSourceMaintenance: "The audio source is temporarily unavailable. Try again shortly.",
   storageClearError: "This browser did not allow Noor to access its local storage.",
   prayerLocationAction: "Use my location",
   supportEyebrow: "Your support keeps Noor going",

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useApp } from "../contexts/AppContext";
 import { readStorage, writeStorage } from "../services/storage";
+import { audioResumeKey } from "../services/quranAudio";
 import type { AudioResumeEntry } from "../types";
 import PullCord from "./PullCord";
 import LanguageToggle from "./LanguageToggle";
@@ -115,6 +116,7 @@ export function PersistentPlayer() {
   const [duration, setDuration] = useState(0);
   const [position, setPosition] = useState(0);
   const [volume, setVolume] = useState(0.8);
+  const [playbackRate, setPlaybackRate] = useState(() => readStorage("noor.audioSpeed", 1));
   const [repeat, setRepeat] = useState(false);
   const [playbackNotice, setPlaybackNotice] = useState("");
   const lastPersistedAtRef = useRef(0);
@@ -122,10 +124,10 @@ export function PersistentPlayer() {
   const persistPosition = useCallback(
     (seconds: number) => {
       if (!track || !Number.isFinite(seconds)) return;
-      const saved = readStorage<Record<number, AudioResumeEntry>>("noor.audioResume", {});
+      const saved = readStorage<Record<string, AudioResumeEntry>>("noor.audioResume", {});
       writeStorage("noor.audioResume", {
         ...saved,
-        [track.surahId]: { ...track, position: Math.max(0, seconds) },
+        [audioResumeKey(track)]: { ...track, position: Math.max(0, seconds) },
       });
     },
     [track],
@@ -158,9 +160,62 @@ export function PersistentPlayer() {
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
-  }, [volume]);
+  }, [track?.url, volume]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = playbackRate;
+    writeStorage("noor.audioSpeed", playbackRate);
+  }, [playbackRate, track?.url]);
+
+  useEffect(() => {
+    if (!("mediaSession" in navigator)) return;
+    const session = navigator.mediaSession;
+    if (track && "MediaMetadata" in window) {
+      session.metadata = new MediaMetadata({
+        title: track.surahName,
+        artist: track.reciterName,
+        album: track.riwayahName || t("playerQuranRecitation"),
+        artwork: track.reciterPhotoUrl ? [{ src: track.reciterPhotoUrl }] : undefined,
+      });
+    }
+    session.playbackState = isPlaying ? "playing" : track ? "paused" : "none";
+    const actions: Array<[MediaSessionAction, MediaSessionActionHandler]> = [
+      ["play", () => setIsPlaying(true)],
+      ["pause", () => setIsPlaying(false)],
+      ["previoustrack", () => playAdjacent(-1)],
+      ["nexttrack", () => playAdjacent(1)],
+    ];
+    actions.forEach(([action, handler]) => {
+      try {
+        session.setActionHandler(action, handler);
+      } catch {
+        // Some browsers support only a subset of media controls.
+      }
+    });
+    return () => {
+      actions.forEach(([action]) => {
+        try {
+          session.setActionHandler(action, null);
+        } catch {
+          // Ignore unsupported media actions when the player unmounts.
+        }
+      });
+    };
+  }, [isPlaying, playAdjacent, setIsPlaying, t, track]);
 
   if (!track && !playerLoading && !playerError) return null;
+
+  function hasAdjacent(direction: -1 | 1) {
+    if (!track) return false;
+    if (track.provider === "mp3quran") {
+      return (track.availableSurahs ?? []).some((surahId) =>
+        direction === 1 ? surahId > track.surahId : surahId < track.surahId,
+      );
+    }
+    return (
+      track.reciterId !== undefined && (direction === 1 ? track.surahId < 114 : track.surahId > 1)
+    );
+  }
 
   function seekTo(seconds: number) {
     const audio = audioRef.current;
@@ -185,10 +240,10 @@ export function PersistentPlayer() {
         }
       }}
     >
-      {/* Quran.com does not provide synchronized captions for these recitation tracks. */}
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <audio
         ref={audioRef}
+        preload="none"
         loop={repeat}
         onTimeUpdate={(event) => {
           const currentTime = event.currentTarget.currentTime;
@@ -222,15 +277,44 @@ export function PersistentPlayer() {
       />
       <div className="player-track">
         <div className="player-cover">
-          <Headphones size={19} />
+          {track?.reciterPhotoUrl ? (
+            <img src={track.reciterPhotoUrl} alt="" />
+          ) : (
+            <Headphones size={19} />
+          )}
         </div>
         <div className="player-title">
           <strong>
             {playerLoading ? t("playerLoading") : (track?.surahName ?? t("playerUnavailable"))}
           </strong>
-          <span aria-live="polite">
-            {playbackNotice || playerError || track?.reciterName || t("playerQuranRecitation")}
-          </span>
+          <div className="player-title-meta">
+            <span aria-live="polite">
+              {playbackNotice ||
+                playerError ||
+                (track
+                  ? [track.reciterName, track.riwayahName, track.style].filter(Boolean).join(" · ")
+                  : t("playerQuranRecitation"))}
+            </span>
+            <label className="player-speed-control">
+              <select
+                aria-label={t("playerSpeed")}
+                value={playbackRate}
+                onChange={(event) => setPlaybackRate(Number(event.target.value))}
+              >
+                {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
+                  <option key={rate} value={rate}>
+                    {rate}×
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {track?.creditUrl && (
+            <a className="player-credit" href={track.creditUrl} target="_blank" rel="noreferrer">
+              {language === "ar" ? "مصدر الصوت: " : "Audio source: "}
+              {track.creditText || track.provider}
+            </a>
+          )}
           {resumePosition !== null && resumePosition > 0 && (
             <button
               className="player-resume"
@@ -257,7 +341,7 @@ export function PersistentPlayer() {
         <button
           className="player-icon"
           onClick={() => playAdjacent(-1)}
-          disabled={!track || playerLoading}
+          disabled={!track || playerLoading || !hasAdjacent(-1)}
           aria-label={t("playerPrevious")}
         >
           <SkipBack size={17} fill="currentColor" />
@@ -277,7 +361,7 @@ export function PersistentPlayer() {
         <button
           className="player-icon"
           onClick={() => playAdjacent(1)}
-          disabled={!track || playerLoading}
+          disabled={!track || playerLoading || !hasAdjacent(1)}
           aria-label={t("playerNext")}
         >
           <SkipForward size={17} fill="currentColor" />

@@ -26,11 +26,20 @@ export type VerseBookmark = {
 };
 
 export type PlayerTrack = {
-  reciterId: number;
+  reciterId?: number;
   reciterName: string;
   surahId: number;
   surahName: string;
   url: string;
+  provider?: "quran.com" | "mp3quran";
+  reciterCode?: string;
+  recitationCode?: string;
+  riwayahName?: string;
+  style?: string | null;
+  availableSurahs?: number[];
+  creditText?: string;
+  creditUrl?: string;
+  reciterPhotoUrl?: string | null;
 };
 
 export type AudioResumeEntry = PlayerTrack & {
@@ -41,4 +50,24 @@ export type Reciter = {
   id: number;
   name: string;
   style?: string | null;
+};
+
+export type QuranAudioRecording = {
+  id: number;
+  code: string;
+  reciter: { id: number; code: string; name: string; name_latin?: string };
+  riwayahs: Array<{ code: string; qiraah?: string; name?: string }>;
+  style: string | null;
+  coverage: { complete: boolean; surahs: number[] };
+  updated_at: string;
+};
+
+export type QuranAudioSelection = {
+  reciterCode: string;
+  reciterName: string;
+  recitationCode: string;
+  riwayahName: string;
+  style: string | null;
+  availableSurahs: number[];
+  creditUrl: string;
 };

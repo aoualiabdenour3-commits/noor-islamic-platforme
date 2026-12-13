@@ -1084,6 +1084,20 @@ button:disabled {
   font-size: 12px;
   font-weight: 700;
 }
+.reader-listen-link {
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .reader-title-card {
   min-height: 128px;
   padding: 24px 28px;
@@ -1402,6 +1416,278 @@ button:disabled {
 }
 .reciter-play {
   height: 36px;
+}
+.audio-library-controls {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(190px, 1fr) minmax(230px, 1.2fr);
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.audio-library-controls .select-field,
+.audio-library-controls .search-field {
+  width: 100%;
+  min-width: 0;
+}
+.audio-library-controls .select-field {
+  height: 48px;
+}
+.audio-surah-search {
+  grid-column: 1 / 2;
+}
+.audio-reciter-search {
+  grid-column: 2 / 4;
+}
+.audio-riwayah-select,
+.audio-style-select {
+  grid-column: span 1;
+}
+.audio-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 12px;
+}
+.audio-filter-tabs button {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--cream);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.audio-filter-tabs button.active {
+  border-color: var(--primary);
+  color: white;
+  background: var(--primary);
+  box-shadow: 0 5px 14px rgba(7, 91, 70, 0.18);
+}
+.audio-recording-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.audio-recording-card {
+  min-width: 0;
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+}
+.audio-recording-card.is-current {
+  border-color: color-mix(in srgb, var(--gold) 78%, var(--primary));
+  background: color-mix(in srgb, var(--gold) 8%, var(--card));
+  box-shadow: 0 7px 18px rgba(7, 91, 70, 0.1);
+}
+.audio-reciter-avatar {
+  width: 42px;
+  height: 42px;
+  border: 1px solid color-mix(in srgb, var(--gold) 48%, var(--line));
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--gold) 17%, var(--cream));
+  font:
+    700 18px "Amiri",
+    serif;
+}
+.audio-recording-info {
+  min-width: 0;
+}
+.audio-recording-info h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.audio-recording-info p {
+  margin: 2px 0 5px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 12px;
+}
+.audio-recording-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.audio-recording-tags span {
+  max-width: 100%;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.audio-recording-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.audio-recording-actions .favorite-btn {
+  width: 38px;
+  height: 38px;
+}
+.audio-recording-actions .favorite-btn.saved {
+  color: #9b7938;
+  background: color-mix(in srgb, var(--gold) 16%, var(--card));
+}
+.audio-recording-play {
+  min-height: 42px;
+  padding-inline: 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.audio-library-credit a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.player-cover img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.player-title-meta {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.player-title-meta > span {
+  flex: 1;
+  min-width: 0;
+  margin: 3px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.player-speed-control {
+  flex: none;
+}
+.player-speed-control select {
+  min-width: 56px;
+  min-height: 32px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--primary);
+  background: var(--cream);
+  font-size: 12px;
+  font-weight: 700;
+}
+.player-credit {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--primary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .audio-library-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .audio-surah-search,
+  .audio-reciter-search,
+  .audio-riwayah-select,
+  .audio-style-select {
+    grid-column: span 1;
+  }
+  .audio-recording-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .audio-library-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .audio-surah-search,
+  .audio-reciter-search,
+  .audio-riwayah-select,
+  .audio-style-select {
+    grid-column: 1;
+  }
+  .audio-library .section-card-heading {
+    gap: 10px;
+    align-items: center;
+  }
+  .audio-library .section-card-heading h2 {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .audio-library .live-source-pill {
+    height: auto;
+    min-height: 30px;
+    max-width: 130px;
+    padding: 4px 8px;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+  }
+  .audio-recording-card {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 9px;
+  }
+  .audio-reciter-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .audio-recording-info h3 {
+    font-size: 12px;
+  }
+  .audio-recording-actions {
+    gap: 2px;
+  }
+  .audio-recording-actions .favorite-btn {
+    width: 34px;
+    height: 38px;
+  }
+  .audio-recording-play {
+    width: 42px;
+    min-width: 42px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .audio-recording-play span {
+    display: none;
+  }
+  .audio-player {
+    height: 94px;
+  }
+  .main-content.has-player {
+    padding-bottom: calc(196px + env(safe-area-inset-bottom, 0px));
+  }
+  .player-title-meta > span {
+    max-width: 83px;
+  }
+  .player-speed-control select {
+    min-width: 49px;
+    min-height: 30px;
+    font-size: 12px;
+  }
+  .player-credit {
+    max-width: 100px;
+  }
 }
 .availability-note {
   margin: 14px 0 0;
@@ -4664,7 +4950,11 @@ input[type="range"] {
   color: #fff8e6;
   background:
     radial-gradient(circle at 32% 23%, rgba(255, 255, 255, 0.92) 0 3%, transparent 15%),
-    radial-gradient(circle at 68% 72%, color-mix(in srgb, var(--gold) 78%, transparent), transparent 38%),
+    radial-gradient(
+      circle at 68% 72%,
+      color-mix(in srgb, var(--gold) 78%, transparent),
+      transparent 38%
+    ),
     radial-gradient(circle at 42% 38%, #278c68, var(--primary) 62%, #063b2d 100%);
   box-shadow:
     inset -8px -10px 18px rgba(1, 39, 28, 0.35),
@@ -4692,11 +4982,20 @@ input[type="range"] {
   background-color: var(--primary);
 }
 @keyframes assistant-orb-float {
-  50% { transform: translateY(-3px); }
+  50% {
+    transform: translateY(-3px);
+  }
 }
 @keyframes assistant-orb-pulse {
-  0%, 100% { opacity: 0.35; transform: scale(0.96); }
-  55% { opacity: 0.9; transform: scale(1.08); }
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  55% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .assistant-orb,
@@ -6757,7 +7056,6 @@ input[type="range"] {
   }
 }
 
-
 /* Shared accessibility and responsive polish */
 :where(pre, code, kbd, samp, .code-display) {
   font-family: "DejaVu Sans Mono", "Cascadia Code", ui-monospace, monospace;
@@ -6776,14 +7074,177 @@ input[type="range"] {
   flex-wrap: wrap;
   overflow-x: clip;
 }
-.admin-navigation-link, .admin-tabs button { flex: 1 1 auto; }
-.admin-table-wrap { overflow-x: clip; }
-.admin-table { min-width: 0; table-layout: fixed; }
-.admin-table th, .admin-table td { overflow-wrap: anywhere; padding-inline: clamp(5px, 1.5vw, 14px); }
-:where(html, body, #root, .app-shell) { max-width: 100%; overflow-x: clip; }
+.admin-navigation-link,
+.admin-tabs button {
+  flex: 1 1 auto;
+}
+.admin-table-wrap {
+  overflow-x: clip;
+}
+.admin-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+.admin-table th,
+.admin-table td {
+  overflow-wrap: anywhere;
+  padding-inline: clamp(5px, 1.5vw, 14px);
+}
+:where(html, body, #root, .app-shell) {
+  max-width: 100%;
+  overflow-x: clip;
+}
 @supports (height: 100svh) {
-  body, .app-shell, .assistant-shell { min-height: 100svh; }
+  body,
+  .app-shell,
+  .assistant-shell {
+    min-height: 100svh;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :where(button, a, .card, .feature-card) { transition-duration: 160ms; }
+  :where(button, a, .card, .feature-card) {
+    transition-duration: 160ms;
+  }
+}
+
+/* Recitation library and compact persistent-player responsive overrides */
+.reader-topline {
+  align-items: center;
+  gap: 8px;
+}
+.audio-library-controls .select-field span {
+  flex: none;
+}
+.audio-player .player-title-meta > span {
+  max-width: 175px;
+}
+.audio-player .player-credit {
+  color: var(--primary);
+}
+.audio-player .player-speed-control select {
+  cursor: pointer;
+}
+.audio-recording-card button:focus-visible,
+.audio-filter-tabs button:focus-visible,
+.reader-listen-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .audio-player {
+    height: 112px;
+    grid-template-columns: minmax(0, 1fr) 148px;
+    grid-template-rows: minmax(0, 1fr) 26px;
+    grid-template-areas: "track controls" "volume controls";
+  }
+  .player-track {
+    grid-area: track;
+  }
+  .player-controls {
+    grid-area: controls;
+    display: grid;
+    grid-template-columns: 30px 30px 38px 30px;
+    grid-template-rows: 40px 28px;
+    justify-content: center;
+    gap: 2px;
+  }
+  .player-controls .player-progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    width: 138px;
+    margin: 0;
+    gap: 4px;
+  }
+  .player-progress input {
+    width: 74px;
+  }
+  .player-volume {
+    grid-area: volume;
+    justify-self: start;
+    display: flex;
+    padding-inline-start: 8px;
+  }
+  .player-volume input {
+    width: 78px;
+  }
+  .main-content.has-player {
+    padding-bottom: calc(214px + env(safe-area-inset-bottom, 0px));
+  }
+  .player-title-meta > span {
+    max-width: 83px;
+  }
+  .player-speed-control select {
+    min-width: 49px;
+    min-height: 30px;
+  }
+  .player-credit {
+    max-width: 100px;
+  }
+}
+@media (max-width: 600px) {
+  .audio-library-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .audio-surah-search,
+  .audio-reciter-search,
+  .audio-riwayah-select,
+  .audio-style-select {
+    grid-column: 1;
+  }
+  .audio-library .section-card-heading {
+    align-items: center;
+    gap: 10px;
+  }
+  .audio-library .section-card-heading h2 {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .audio-recording-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .audio-recording-card {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 9px;
+  }
+  .audio-reciter-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .audio-recording-info h3 {
+    font-size: 12px;
+  }
+  .audio-recording-actions {
+    gap: 2px;
+  }
+  .audio-recording-actions .favorite-btn {
+    width: 34px;
+    height: 38px;
+  }
+  .audio-recording-play {
+    width: 42px;
+    min-width: 42px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .audio-recording-play span {
+    display: none;
+  }
+  .reader-topline > .eyebrow {
+    display: none;
+  }
+}
+:root[data-theme="dark"] .audio-recording-tags span {
+  border-color: rgba(215, 187, 121, 0.2);
+  color: #d9e7db;
+  background: rgba(7, 91, 70, 0.28);
+}
+:root[data-theme="dark"] .audio-library-credit a,
+:root[data-theme="dark"] .player-credit,
+:root[data-theme="dark"] .reader-listen-link {
+  color: #d9e7db;
+}
+:root[data-theme="dark"] .player-speed-control select {
+  color: #edf4ef;
 }

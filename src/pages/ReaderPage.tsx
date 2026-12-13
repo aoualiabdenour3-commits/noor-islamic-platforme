@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Minus, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Headphones, Minus, Plus } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import PageFlip from "../components/PageFlip";
 import { useApp } from "../contexts/AppContext";
@@ -17,8 +17,16 @@ export default function ReaderPage() {
   const surahId = Number(id);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { chapters, bookmarks, toggleBookmark, progress, saveProgress, fontSize, setFontSize } =
-    useApp();
+  const {
+    chapters,
+    bookmarks,
+    toggleBookmark,
+    progress,
+    saveProgress,
+    fontSize,
+    setFontSize,
+    language,
+  } = useApp();
   const [verses, setVerses] = useState<Verse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -148,6 +156,9 @@ export default function ReaderPage() {
       <div className="reader-topline">
         <Link to="/quran" className="back-link">
           <ArrowLeft size={16} /> كل السور
+        </Link>
+        <Link to={`/recitations?surah=${surahId}`} className="reader-listen-link">
+          <Headphones size={16} /> {language === "ar" ? "استمع إلى السورة" : "Listen to this surah"}
         </Link>
         <span className="eyebrow">قارئ القرآن</span>
       </div>

@@ -11,8 +11,10 @@ const storedItems: Array<{ key: string; label: TranslationKey }> = [
   { key: "noor.progress", label: "privacyProgress" },
   { key: "noor.prayers", label: "privacyPrayers" },
   { key: "noor.favorites", label: "privacyFavorites" },
+  { key: "noor.favoriteRecitations", label: "privacyFavoriteRecitations" },
   { key: "noor.fontSize", label: "privacyFontSize" },
   { key: "noor.audioResume", label: "privacyAudioResume" },
+  { key: "noor.audioSpeed", label: "privacyAudioSpeed" },
   { key: "noor.prayerTimesCache", label: "privacyPrayerTimesCache" },
   { key: "noor.prayerLocation", label: "privacyPrayerLocation" },
   { key: "noor.prayerMethod", label: "privacyPrayerMethod" },
@@ -66,11 +68,30 @@ export default function PrivacyPage() {
           <h2>{t("privacyExternalTitle")}</h2>
           <p>
             {t("privacyQuranSource")
-              .split("Quran.com")
+              .split(/(Quran\.com|MP3Quran\.net)/g)
               .map((part, i) => (
                 <span key={i}>
-                  {part}
-                  {i === 0 && <bdi lang="en">Quran.com</bdi>}
+                  {part === "Quran.com" ? (
+                    <a
+                      href="https://quran.com/developers"
+                      target="_blank"
+                      rel="noreferrer"
+                      lang="en"
+                    >
+                      Quran.com
+                    </a>
+                  ) : part === "MP3Quran.net" ? (
+                    <a
+                      href="https://www.mp3quran.net/eng"
+                      target="_blank"
+                      rel="noreferrer"
+                      lang="en"
+                    >
+                      MP3Quran.net
+                    </a>
+                  ) : (
+                    part
+                  )}
                 </span>
               ))}
           </p>

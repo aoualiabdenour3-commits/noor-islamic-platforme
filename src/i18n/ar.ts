@@ -112,6 +112,7 @@ const ar = {
   playerNext: "السورة التالية",
   playerProgress: "تقدم التسجيل",
   playerVolume: "مستوى الصوت",
+  playerSpeed: "سرعة التشغيل",
   privacyTitle: "سياسة الخصوصية",
   privacyIntro:
     "يمكنك استكشاف نور في متصفحك دون حساب. وإذا اخترت إنشاء حساب، فيُدار بريدك الإلكتروني عبر مزوّد الحساب ويمكن مزامنة بعض بيانات ملفك.",
@@ -127,6 +128,8 @@ const ar = {
   privacyProgress: "موضع القراءة",
   privacyPrayers: "علامات الصلوات المكتملة حسب اليوم",
   privacyFavorites: "القراء المفضلون",
+  privacyFavoriteRecitations: "تفضيلات القارئ والسورة المحفوظة",
+  privacyAudioSpeed: "سرعة تشغيل التلاوة المختارة",
   privacyFontSize: "حجم خط القرآن المختار",
   privacyAudioResume: "التلاوة الأخيرة وموضع الاستئناف لكل سورة",
   privacyPrayerTimesCache: "مواقيت الصلاة المخزنة مؤقتًا",
@@ -148,7 +151,7 @@ const ar = {
   privacyDataControl: "يمكنك حذف كل مفاتيح نور من صفحة ملفك عبر زر مسح البيانات.",
   privacyExternalTitle: "مصادر خارجية",
   privacyQuranSource:
-    "يُحمّل نص القرآن وقوائم القراء وروابط الصوت من Quran.com. عند قراءة النص أو تشغيل التلاوة، يتصل متصفحك بخدمات Quran.com وقد تُبث التلاوة من خوادمهم.",
+    "يُحمّل نص القرآن والترجمات وبعض تفضيلات القراء من Quran.com. وتُحمّل مكتبة القراء والروايات وروابط التلاوات من MP3Quran.net؛ وعند تشغيلها يتصل متصفحك بمصدر MP3Quran لبث التسجيل مباشرة دون أن يحفظ نور نسخة منه.",
   privacyPrayerSource:
     "تُحسب مواقيت الصلاة عبر AlAdhan. عند اختيار مدينة أو مشاركة موقع جهازك، تُرسل إحداثياتها إلى AlAdhan لحساب المواقيت.",
   privacyNoAnalytics:
@@ -277,6 +280,9 @@ const ar = {
   chaptersLoadError: "تعذّر تحميل قائمة السور. تحقّق من اتصالك وحاول مجددًا.",
   audioChapterUnavailable: "تفاصيل السورة غير متاحة حاليًا.",
   audioLoadError: "تعذّر تحميل هذه التلاوة. جرّب قارئًا أو سورة أخرى.",
+  audioTrackMissing: "التسجيل غير متاح لهذه السورة. اختر تسجيلاً آخر.",
+  audioProviderBusy: "مصدر التلاوات مشغول الآن. انتظر قليلاً ثم أعد المحاولة.",
+  audioSourceMaintenance: "مصدر التلاوة غير متاح مؤقتًا. جرّب بعد قليل.",
   storageClearError: "تعذّر الوصول إلى مساحة التخزين في هذا المتصفح.",
   prayerLocationAction: "استخدم موقعي",
   supportEyebrow: "بدعمك يستمر نور",
