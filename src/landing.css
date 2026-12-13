@@ -1261,3 +1261,75 @@
 .landing-support .landing-button {
   margin-top: 12px;
 }
+.landing-support-more {
+  min-height: 44px;
+  margin: 12px auto 0;
+  padding: 0 14px;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 253, 250, 0.28);
+  border-radius: 10px;
+  color: #fffdfa;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.18s ease;
+}
+.landing-support-more:hover {
+  background: rgba(255, 253, 250, 0.1);
+}
+.landing-page :where(a, button):focus-visible {
+  outline: 2px solid #c5a45d;
+  outline-offset: 3px;
+}
+@media (max-width: 960px) {
+  .landing-nav {
+    height: auto;
+    min-height: 82px;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding-block: 8px;
+  }
+  .landing-nav nav {
+    order: 5;
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    gap: 4px;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .landing-nav nav a {
+    flex: none;
+    padding-inline: 9px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 640px) {
+  .landing-nav {
+    width: calc(100% - 32px);
+    min-height: 118px;
+    gap: 4px 8px;
+    padding-block: 6px 4px;
+  }
+  .landing-nav nav {
+    display: flex;
+    margin-inline: -8px;
+    padding-inline: 4px;
+    gap: 2px;
+  }
+  .landing-nav nav a {
+    min-height: 42px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .landing-nav-cta {
+    min-height: 42px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .landing-support {
+    margin-bottom: 38px;
+  }
+}
