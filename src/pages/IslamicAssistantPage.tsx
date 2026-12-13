@@ -82,7 +82,7 @@ export default function IslamicAssistantPage() {
   return (
     <main className="assistant-page" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       <header className="assistant-page-heading">
-        <div className="assistant-heading-icon">
+        <div className="assistant-heading-icon assistant-orb">
           <MessageCircleHeart size={23} />
         </div>
         <div>
@@ -111,7 +111,7 @@ export default function IslamicAssistantPage() {
         <div className="assistant-messages" aria-live="polite" aria-busy={busy}>
           {messages.length === 0 ? (
             <div className="assistant-welcome">
-              <div className="assistant-welcome-mark">
+              <div className="assistant-welcome-mark assistant-orb">
                 <Sparkles size={23} />
               </div>
               <h2>{t("assistantWelcome")}</h2>
