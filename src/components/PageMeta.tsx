@@ -46,6 +46,16 @@ const routeMeta: Record<string, RouteMeta> = {
     description: "سياسة خصوصية نور، وبيانات المتصفح ومصادر الخدمات الخارجية.",
     indexable: false,
   },
+  "/assistant": {
+    title: "المساعد الإسلامي الذكي — نور",
+    description: "استكشف أسئلتك الإسلامية مع مساعد نور التعليمي.",
+    indexable: false,
+  },
+  "/support": {
+    title: "ادعم المطوّر — نور",
+    description: "ساهم في دعم تطوير نور واستمراره.",
+    indexable: true,
+  },
   "/auth": {
     title: "تسجيل الدخول — نور",
     description: "تسجيل الدخول أو إنشاء حساب في نور.",
@@ -99,6 +109,16 @@ const englishRouteMeta: Record<string, RouteMeta> = {
     title: "Privacy Policy — Noor",
     description: "How Noor stores local browser data and uses external services.",
     indexable: false,
+  },
+  "/assistant": {
+    title: "Islamic AI assistant — Noor",
+    description: "Explore Islamic questions with the Noor learning assistant.",
+    indexable: false,
+  },
+  "/support": {
+    title: "Support the developer — Noor",
+    description: "Help support the continued development of Noor.",
+    indexable: true,
   },
   "/auth": {
     title: "Sign in — Noor",
