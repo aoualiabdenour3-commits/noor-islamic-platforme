@@ -87,7 +87,6 @@ const ar = {
   landingFooterNav: "روابط التذييل",
   landingPrivacy: "سياسة الخصوصية",
   shellBrandLabel: "الصفحة الرئيسية - نور",
-  shellHomeLabel: "العودة إلى الصفحة الرئيسية لنور",
   shellNavigationLabel: "التنقل الرئيسي",
   navHome: "الرئيسية",
   navQuran: "القرآن",

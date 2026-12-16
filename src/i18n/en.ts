@@ -93,7 +93,6 @@ const en = {
   landingFooterNav: "Footer links",
   landingPrivacy: "Privacy Policy",
   shellBrandLabel: "Noor home",
-  shellHomeLabel: "Return to the Noor home page",
   shellNavigationLabel: "Main navigation",
   navHome: "Home",
   navQuran: "Quran",

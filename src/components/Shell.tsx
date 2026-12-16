@@ -48,9 +48,6 @@ export function Header() {
     <header className="topbar">
       <div className="topbar-inner">
         <Brand />
-        <NavLink className="site-home-link" to="/" aria-label={t("shellHomeLabel")}>
-          نور
-        </NavLink>
         <nav className="desktop-nav" aria-label={t("shellNavigationLabel")}>
           {navigation.map(({ to, key, icon: Icon, end }) => (
             <NavLink
