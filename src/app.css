@@ -6226,6 +6226,55 @@ input[type="range"] {
   min-height: 44px;
   padding-inline: 0.5rem;
 }
+.adhan-companion-card {
+  display: grid;
+  gap: 1rem;
+}
+.adhan-setting-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.adhan-setting-grid label,
+.adhan-toggle-line {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+.adhan-setting-grid select {
+  width: 100%;
+}
+.adhan-selected-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface-soft, var(--card));
+}
+.adhan-selected-row > div {
+  display: grid;
+  gap: 0.25rem;
+}
+.adhan-selected-row small {
+  color: var(--muted);
+}
+.adhan-toggle-line {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+@media (max-width: 720px) {
+  .adhan-setting-grid {
+    grid-template-columns: 1fr;
+  }
+  .adhan-selected-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
 .prayer-week-summary {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

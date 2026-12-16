@@ -6,6 +6,7 @@ import {
   Clock3,
   Compass,
   Droplets,
+  Headphones,
   MapPin,
   MoonStar,
   RefreshCw,
@@ -19,6 +20,13 @@ import { syncPrayerPreferences } from "../services/backend";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n";
 import { readStorage, writeStorage } from "../services/storage";
+import {
+  getMuadhin,
+  getSavedAdhanSettings,
+  MUADHINS,
+  saveAdhanSettings,
+  type AdhanSettings,
+} from "../services/adhan";
 import {
   addCalendarDays,
   fetchPrayerDay,
@@ -110,6 +118,9 @@ export default function PrayerPage() {
     }),
   );
   const [reminderMessage, setReminderMessage] = useState("");
+  const [adhanSettings, setAdhanSettings] = useState<AdhanSettings>(getSavedAdhanSettings);
+  const [adhanPreview, setAdhanPreview] = useState<HTMLAudioElement | null>(null);
+  const [adhanMessage, setAdhanMessage] = useState("");
   const requestId = useRef(0);
   const controller = useRef<AbortController | null>(null);
   const requestedDate = useRef("");
@@ -145,6 +156,7 @@ export default function PrayerPage() {
         : "لا تتوفر بيانات الصلاة القادمة";
   const qiblaBearing = getQiblaBearing(location.latitude, location.longitude);
   const hijriDate = formatHijriDate(now, language === "ar" ? "ar" : "en");
+  const selectedMuadhin = getMuadhin(adhanSettings.muadhinId);
 
   const enableCompass = async () => {
     setCompassMessage("");
@@ -294,8 +306,8 @@ export default function PrayerPage() {
   useEffect(() => savePrayerAdjustments(adjustments), [adjustments]);
   useEffect(() => {
     if (!user) return;
-    void syncPrayerPreferences(user.id, location, method, adjustments);
-  }, [adjustments, location, method, user]);
+    void syncPrayerPreferences(user.id, location, method, adjustments, adhanSettings);
+  }, [adjustments, adhanSettings, location, method, user]);
   useEffect(() => {
     writeStorage("noor.prayerReminderSettings", reminderSettings);
     if (
@@ -320,6 +332,81 @@ export default function PrayerPage() {
       writeStorage("noor.prayerReminded", { ...reminded, [key]: true });
     }
   }, [reminderSettings, nextPrayer, now]);
+
+  useEffect(() => saveAdhanSettings(adhanSettings), [adhanSettings]);
+
+  useEffect(() => () => adhanPreview?.pause(), [adhanPreview]);
+
+  useEffect(() => {
+    if (
+      !adhanSettings.enabled ||
+      !nextPrayer ||
+      !adhanSettings.prayers[nextPrayer.key] ||
+      !("Notification" in window) ||
+      Notification.permission !== "granted"
+    )
+      return;
+    const secondsUntil = Math.floor((nextPrayer.target.getTime() - now.getTime()) / 1000);
+    const reminderSeconds = adhanSettings.minutesBefore * 60;
+    if (secondsUntil > reminderSeconds || secondsUntil < Math.max(0, reminderSeconds - 30)) return;
+    const dateKey = nextPrayer.target.toISOString().slice(0, 10);
+    const key = `adhan.${nextPrayer.key}.${dateKey}.${adhanSettings.minutesBefore}`;
+    const played = readStorage<Record<string, boolean>>("noor.adhanTriggered", {});
+    if (played[key]) return;
+    const title = language === "ar" ? `نور · ${nextPrayer.arabic}` : `Noor · ${nextPrayer.name}`;
+    new Notification(title, {
+      body: language === "ar" ? "حان وقت الصلاة" : "It is time for prayer",
+      tag: key,
+    });
+    if (
+      adhanSettings.automaticPlayback &&
+      adhanSettings.mode !== "notification" &&
+      selectedMuadhin.audioUrl
+    ) {
+      const audio = new Audio(selectedMuadhin.audioUrl);
+      audio.volume = 1;
+      if (adhanSettings.mode === "short") {
+        audio.addEventListener("timeupdate", () => {
+          if (audio.currentTime >= 20) audio.pause();
+        });
+      }
+      void audio
+        .play()
+        .catch(() =>
+          setAdhanMessage(
+            language === "ar"
+              ? "منع المتصفح التشغيل التلقائي؛ اضغط معاينة لتشغيل الصوت."
+              : "The browser blocked automatic playback; use Preview to play the audio.",
+          ),
+        );
+    }
+    if (adhanSettings.vibration && "vibrate" in navigator) navigator.vibrate([250, 120, 250]);
+    writeStorage("noor.adhanTriggered", { ...played, [key]: true });
+  }, [adhanSettings, language, nextPrayer, now, selectedMuadhin]);
+
+  const previewMuadhin = (muadhinId: string) => {
+    const muadhin = getMuadhin(muadhinId);
+    adhanPreview?.pause();
+    if (!muadhin.audioUrl) {
+      setAdhanMessage(
+        language === "ar"
+          ? "لا يتوفر لهذا المؤذن تسجيل موثق بعد."
+          : "A verified recording is not available for this Muadhin yet.",
+      );
+      return;
+    }
+    const audio = new Audio(muadhin.audioUrl);
+    audio.preload = "none";
+    audio.onended = () => setAdhanPreview(null);
+    void audio
+      .play()
+      .then(() => setAdhanPreview(audio))
+      .catch(() => {
+        setAdhanMessage(
+          language === "ar" ? "تعذر تشغيل المعاينة." : "The preview could not be played.",
+        );
+      });
+  };
 
   const chooseDeviceLocation = () => {
     setLocationMessageKey(null);
@@ -701,6 +788,141 @@ export default function PrayerPage() {
             </label>
           ))}
         </div>
+      </section>
+      <section className="prayer-reminder-card adhan-companion-card">
+        <div className="section-card-heading">
+          <div>
+            <span className="eyebrow">{language === "ar" ? "رفيق الأذان" : "Adhan companion"}</span>
+            <h2>{language === "ar" ? "إعدادات الأذان" : "Adhan settings"}</h2>
+          </div>
+          <Headphones size={20} aria-hidden="true" />
+        </div>
+        <p>
+          {language === "ar"
+            ? "اختر مؤذناً، وفعّل التنبيه المناسب لك. تشغيل الصوت تلقائياً يعتمد على إبقاء التطبيق مفتوحاً وسياسات المتصفح."
+            : "Choose a Muadhin and notification mode. Automatic audio depends on keeping Noor open and browser policies."}
+        </p>
+        <div className="adhan-setting-grid">
+          <label>
+            {language === "ar" ? "المؤذن" : "Muadhin"}
+            <select
+              value={adhanSettings.muadhinId}
+              onChange={(event) => {
+                setAdhanSettings((current) => ({ ...current, muadhinId: event.target.value }));
+                setAdhanMessage("");
+              }}
+            >
+              {MUADHINS.map((muadhin) => (
+                <option value={muadhin.id} key={muadhin.id}>
+                  {language === "ar" ? muadhin.arabicName : muadhin.englishName}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {language === "ar" ? "نوع التنبيه" : "Alert type"}
+            <select
+              value={adhanSettings.mode}
+              onChange={(event) =>
+                setAdhanSettings((current) => ({
+                  ...current,
+                  mode: event.target.value as AdhanSettings["mode"],
+                }))
+              }
+            >
+              <option value="notification">
+                {language === "ar" ? "إشعار فقط" : "Notification only"}
+              </option>
+              <option value="full">{language === "ar" ? "الأذان الكامل" : "Full Adhan"}</option>
+              <option value="short">{language === "ar" ? "تنبيه قصير" : "Short alert"}</option>
+            </select>
+          </label>
+          <label>
+            {language === "ar" ? "التذكير قبل الصلاة" : "Reminder before prayer"}
+            <select
+              value={adhanSettings.minutesBefore}
+              onChange={(event) =>
+                setAdhanSettings((current) => ({
+                  ...current,
+                  minutesBefore: Number(event.target.value) as AdhanSettings["minutesBefore"],
+                }))
+              }
+            >
+              <option value={0}>{language === "ar" ? "وقت الصلاة" : "At prayer time"}</option>
+              <option value={5}>5 {language === "ar" ? "دقائق" : "minutes"}</option>
+              <option value={10}>10 {language === "ar" ? "دقائق" : "minutes"}</option>
+              <option value={15}>15 {language === "ar" ? "دقائق" : "minutes"}</option>
+            </select>
+          </label>
+        </div>
+        <div className="adhan-selected-row">
+          <div>
+            <strong>
+              {language === "ar" ? selectedMuadhin.arabicName : selectedMuadhin.englishName}
+            </strong>
+            <small>
+              {language === "ar" ? selectedMuadhin.biographyAr : selectedMuadhin.biographyEn}
+            </small>
+          </div>
+          <button
+            type="button"
+            className="button button--outline"
+            onClick={() => previewMuadhin(selectedMuadhin.id)}
+          >
+            {language === "ar" ? "معاينة" : "Preview"}
+          </button>
+        </div>
+        {selectedMuadhin.sourceUrl && (
+          <p className="prayer-cache-note">
+            {language === "ar" ? "المصدر والترخيص: " : "Source and licence: "}
+            <a href={selectedMuadhin.sourceUrl} target="_blank" rel="noreferrer">
+              {selectedMuadhin.sourceLabel}
+            </a>
+          </p>
+        )}
+        <div className="reminder-prayers">
+          {PRAYER_NAMES.map((prayer) => (
+            <label key={prayer.key}>
+              <input
+                type="checkbox"
+                checked={adhanSettings.prayers[prayer.key]}
+                onChange={(event) =>
+                  setAdhanSettings((current) => ({
+                    ...current,
+                    prayers: { ...current.prayers, [prayer.key]: event.target.checked },
+                  }))
+                }
+              />
+              {prayer.arabic}
+            </label>
+          ))}
+        </div>
+        <label className="adhan-toggle-line">
+          <input
+            type="checkbox"
+            checked={adhanSettings.enabled}
+            onChange={(event) =>
+              setAdhanSettings((current) => ({ ...current, enabled: event.target.checked }))
+            }
+          />
+          {language === "ar" ? "تفعيل رفيق الأذان" : "Enable Adhan companion"}
+        </label>
+        <label className="adhan-toggle-line">
+          <input
+            type="checkbox"
+            checked={adhanSettings.automaticPlayback}
+            onChange={(event) =>
+              setAdhanSettings((current) => ({
+                ...current,
+                automaticPlayback: event.target.checked,
+              }))
+            }
+          />
+          {language === "ar"
+            ? "السماح بالتشغيل التلقائي عند توفره"
+            : "Allow automatic playback when supported"}
+        </label>
+        {adhanMessage && <p role="status">{adhanMessage}</p>}
       </section>
       <section className="prayer-summary-card">
         <div className="section-card-heading">

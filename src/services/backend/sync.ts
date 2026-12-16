@@ -2,6 +2,7 @@ import type { Chapter, VerseBookmark } from "../../types";
 import { requireSupabase } from "../../lib/supabase";
 import { toBackendError, type BackendError } from "./errors";
 import type { PrayerAdjustments, PrayerLocation } from "../prayer";
+import type { AdhanSettings } from "../adhan";
 
 export type SyncResult = { error: BackendError | null };
 
@@ -175,6 +176,7 @@ export async function syncPrayerPreferences(
   location: PrayerLocation,
   method: number,
   adjustments: PrayerAdjustments,
+  adhan?: AdhanSettings,
 ): Promise<SyncResult> {
   try {
     const client = requireSupabase();
@@ -184,6 +186,17 @@ export async function syncPrayerPreferences(
         calculation_method: method,
         adjustments,
         updated_at: new Date().toISOString(),
+        ...(adhan
+          ? {
+              adhan_enabled: adhan.enabled,
+              adhan_automatic_playback: adhan.automaticPlayback,
+              adhan_mode: adhan.mode,
+              adhan_minutes_before: adhan.minutesBefore,
+              adhan_vibration: adhan.vibration,
+              adhan_prayers: adhan.prayers,
+              adhan_muadhin_id: adhan.muadhinId,
+            }
+          : {}),
       },
       { onConflict: "user_id" },
     );
@@ -193,22 +206,16 @@ export async function syncPrayerPreferences(
       }
       return { error: toBackendError(preferences.error) };
     }
-    await client
-      .from("prayer_locations")
-      .delete()
-      .eq("user_id", userId)
-      .eq("is_current", true);
-    await client.from("prayer_locations").insert(
-      {
-        user_id: userId,
-        label: location.name,
-        latitude: location.latitude,
-        longitude: location.longitude,
-        timezone: location.timezone,
-        is_current: true,
-        updated_at: new Date().toISOString(),
-      },
-    );
+    await client.from("prayer_locations").delete().eq("user_id", userId).eq("is_current", true);
+    await client.from("prayer_locations").insert({
+      user_id: userId,
+      label: location.name,
+      latitude: location.latitude,
+      longitude: location.longitude,
+      timezone: location.timezone,
+      is_current: true,
+      updated_at: new Date().toISOString(),
+    });
     return { error: null };
   } catch (error) {
     return { error: toBackendError(error) };
