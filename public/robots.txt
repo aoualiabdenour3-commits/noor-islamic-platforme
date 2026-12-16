@@ -1,3 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /auth
+Disallow: /dashboard
+Disallow: /onboarding
+Disallow: /profile
 Sitemap: https://noor-islamic-platforme-phi.vercel.app/sitemap.xml
