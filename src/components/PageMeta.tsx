@@ -208,8 +208,14 @@ export default function PageMeta() {
     upsertMeta("twitter:card", "summary_large_image");
     upsertMeta("twitter:title", meta.title);
     upsertMeta("twitter:description", meta.description);
+    upsertMeta("twitter:url", canonicalUrl);
     upsertMeta("twitter:image", SOCIAL_IMAGE);
-    upsertMeta("twitter:image:alt", language === "ar" ? "نور، مساحة هادئة للقرآن والتعلّم الإسلامي" : "Noor, a calm space for Quran and Islamic learning");
+    upsertMeta(
+      "twitter:image:alt",
+      language === "ar"
+        ? "نور، مساحة هادئة للقرآن والتعلّم الإسلامي"
+        : "Noor, a calm space for Quran and Islamic learning",
+    );
     upsertPropertyMeta("og:title", meta.title);
     upsertPropertyMeta("og:description", meta.description);
     upsertPropertyMeta("og:type", "website");
@@ -218,8 +224,14 @@ export default function PageMeta() {
     upsertPropertyMeta("og:image", SOCIAL_IMAGE);
     upsertPropertyMeta("og:image:width", "1200");
     upsertPropertyMeta("og:image:height", "630");
-    upsertPropertyMeta("og:image:alt", language === "ar" ? "نور، مساحة هادئة للقرآن والتعلّم الإسلامي" : "Noor, a calm space for Quran and Islamic learning");
+    upsertPropertyMeta(
+      "og:image:alt",
+      language === "ar"
+        ? "نور، مساحة هادئة للقرآن والتعلّم الإسلامي"
+        : "Noor, a calm space for Quran and Islamic learning",
+    );
     upsertPropertyMeta("og:locale", language === "ar" ? "ar_AR" : "en_US");
+    upsertPropertyMeta("og:locale:alternate", language === "ar" ? "en_US" : "ar_AR");
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {

@@ -278,7 +278,7 @@ export function PersistentPlayer() {
       <div className="player-track">
         <div className="player-cover">
           {track?.reciterPhotoUrl ? (
-            <img src={track.reciterPhotoUrl} alt="" />
+            <img src={track.reciterPhotoUrl} alt={track.reciterName ?? track.surahName} />
           ) : (
             <Headphones size={19} />
           )}
