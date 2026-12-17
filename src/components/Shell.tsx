@@ -19,7 +19,7 @@ import { useApp } from "../contexts/AppContext";
 import { readStorage, writeStorage } from "../services/storage";
 import { audioResumeKey } from "../services/quranAudio";
 import type { AudioResumeEntry } from "../types";
-import PullCord from "./PullCord";
+import ThemeSwitch from "./ThemeSwitch";
 import LanguageToggle from "./LanguageToggle";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n";
@@ -64,7 +64,7 @@ export function Header() {
           ))}
         </nav>
         <LanguageToggle />
-        <PullCord
+        <ThemeSwitch
           checked={!darkMode}
           onCheckedChange={(checked) => setDarkMode(!checked)}
           label={t("themeLamp")}

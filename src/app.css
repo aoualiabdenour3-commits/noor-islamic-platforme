@@ -5434,6 +5434,15 @@ input[type="range"] {
 .rank-row > svg { margin-inline-start:auto; color:var(--gold); }
 @media (max-width:720px){.ranks-login-note,.rank-hero{align-items:flex-start; flex-wrap:wrap}.ranks-login-note .button{margin-inline-start:0}.rank-xp{margin-inline-start:0;width:100%}}
 
+.theme-switch { display:inline-flex; align-items:center; gap:.5rem; border:1px solid color-mix(in srgb,var(--gold) 38%,transparent); border-radius:999px; padding:.35rem .55rem; color:var(--cream); background:color-mix(in srgb,var(--emerald) 80%,black); cursor:pointer; transition:background .2s ease, border-color .2s ease; }
+.theme-switch:hover { border-color:var(--gold); background:color-mix(in srgb,var(--emerald) 68%,black); }
+.theme-switch:focus-visible { outline:3px solid color-mix(in srgb,var(--gold) 70%,transparent); outline-offset:3px; }
+.theme-switch-track { width:2.35rem; height:1.35rem; display:flex; align-items:center; padding:.15rem; border-radius:999px; background:color-mix(in srgb,var(--cream) 20%,transparent); }
+.theme-switch-thumb { width:1.05rem; height:1.05rem; display:grid; place-items:center; border-radius:50%; color:var(--emerald); background:var(--gold); transform:translateX(0); transition:transform .22s ease; }
+.theme-switch[aria-checked="false"] .theme-switch-thumb { transform:translateX(1rem); }
+.theme-switch-label { font-size:.75rem; white-space:nowrap; }
+.theme-switch--compact .theme-switch-label { display:none; }
+
 .profile-journey-panel {
   border: 1px solid var(--line);
   border-radius: 1.25rem;
