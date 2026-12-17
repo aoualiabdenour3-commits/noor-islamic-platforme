@@ -29,3 +29,10 @@ export async function fetchMyRankProfile(userId: string) {
   if (result.error) throw result.error;
   return { lifetimeXp: Number(result.data?.lifetime_xp ?? 0), seasonalXp: Number(result.data?.seasonal_xp ?? 0) } satisfies RankProfile;
 }
+
+export type LearningXpSource = "quiz" | "lesson" | "challenge" | "seerah" | "names" | "streak";
+export async function awardLearningXp(source: LearningXpSource, sourceKey: string, perfect = false) {
+  const result = await requireSupabase().rpc("award_noor_learning_xp", { p_source: source, p_source_key: sourceKey, p_perfect: perfect });
+  if (result.error) throw result.error;
+  return result.data === true;
+}
