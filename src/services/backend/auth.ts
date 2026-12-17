@@ -16,6 +16,10 @@ import { saveOnboardingPreferences } from "./onboarding";
 
 export type AuthResult<T> = { data: T; error: null } | { data: null; error: BackendError };
 
+export function normalizeAuthEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 async function transferGuestData(user: User) {
   const storedBookmarks = readStorage<VerseBookmark[]>("noor.bookmarks", []);
   const bookmarks = Array.isArray(storedBookmarks)
@@ -116,7 +120,7 @@ export async function signInWithPassword(
 ): Promise<AuthResult<Session | null>> {
   try {
     const startingAsGuest = hasGuestSession();
-    const result = await requireSupabase().auth.signInWithPassword({ email, password });
+    const result = await requireSupabase().auth.signInWithPassword({ email: normalizeAuthEmail(email), password });
     if (result.error) return { data: null, error: toBackendError(result.error) };
     if (startingAsGuest && result.data.user) {
       void transferGuestData(result.data.user).catch((error: unknown) => {
@@ -139,7 +143,7 @@ export async function signUpWithPassword(
     const startingAsGuest = hasGuestSession();
     const client = requireSupabase();
     const result = await client.auth.signUp({
-      email,
+      email: normalizeAuthEmail(email),
       password,
       options: {
         data: {
@@ -179,7 +183,7 @@ export async function signUpWithPassword(
 
 export async function requestPasswordReset(email: string): Promise<AuthResult<null>> {
   try {
-    const result = await requireSupabase().auth.resetPasswordForEmail(email, {
+    const result = await requireSupabase().auth.resetPasswordForEmail(normalizeAuthEmail(email), {
       redirectTo: `${window.location.origin}/auth/callback?mode=recovery`,
     });
     if (result.error) return { data: null, error: toBackendError(result.error) };
