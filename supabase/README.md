@@ -126,6 +126,17 @@ runs independently of dashboard navigation. A private database record and
 Resend idempotency key prevent duplicate welcome emails for an account.
 Password-reset emails continue through Supabase Auth and are unaffected.
 
+## Noor OTP password recovery
+
+The app uses Supabase Auth's supported recovery OTP flow: `resetPasswordForEmail`
+sends the configured recovery template, the app verifies the six-digit token with
+`verifyOtp({ type: 'recovery' })`, then calls `auth.updateUser({ password })`.
+Copy `supabase/templates/recovery.html` into Supabase Dashboard → Authentication
+→ Email Templates → Reset Password. Set the sender name to `Noor Platform`,
+configure a verified custom SMTP provider and authorized sender domain, and set
+the Auth email OTP expiry/rate limits in Authentication → Settings. SMTP
+credentials are configured in Supabase, never in frontend code.
+
 Before deploying, verify a sender domain in Resend, then configure these
 Edge Function secrets (replace the example values):
 

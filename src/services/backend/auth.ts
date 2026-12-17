@@ -189,6 +189,16 @@ export async function requestPasswordReset(email: string): Promise<AuthResult<nu
   }
 }
 
+export async function verifyPasswordRecoveryOtp(email: string, token: string): Promise<AuthResult<User | null>> {
+  try {
+    const result = await requireSupabase().auth.verifyOtp({ email, token, type: "recovery" });
+    if (result.error) return { data: null, error: toBackendError(result.error) };
+    return { data: result.data.user, error: null };
+  } catch (error) {
+    return { data: null, error: toBackendError(error) };
+  }
+}
+
 export async function updatePassword(password: string): Promise<AuthResult<User | null>> {
   try {
     const result = await requireSupabase().auth.updateUser({ password });

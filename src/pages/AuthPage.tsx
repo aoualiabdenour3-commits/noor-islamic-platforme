@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { useAuth } from "../contexts/AuthContext";
 import {
   requestPasswordReset,
+  verifyPasswordRecoveryOtp,
   signInWithPassword,
   signUpWithPassword,
   updatePassword,
@@ -32,10 +33,19 @@ export default function AuthPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [recoveryStep, setRecoveryStep] = useState<"email" | "otp" | "password">("email");
+  const [otp, setOtp] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => setResendCooldown((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   useEffect(() => {
     if (recovery && user)
       setMessage(language === "ar" ? "أدخل كلمة مرور جديدة." : "Enter a new password.");
+    if (recovery && user) setRecoveryStep("password");
   }, [language, recovery, user]);
 
   useEffect(() => {
@@ -114,12 +124,16 @@ export default function AuthPage() {
       setError(language === "ar" ? "كلمتا المرور غير متطابقتين." : "Passwords do not match.");
       return;
     }
-    if (recovery && password.length < 8) {
+    if ((recovery || (mode === "reset" && recoveryStep === "password")) && password.length < 8) {
       setError(
         language === "ar"
           ? "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل."
           : "Password must contain at least 8 characters.",
       );
+      return;
+    }
+    if ((recovery || (mode === "reset" && recoveryStep === "password")) && password !== confirmPassword) {
+      setError(language === "ar" ? "كلمتا المرور غير متطابقتين." : "Passwords do not match.");
       return;
     }
 
@@ -133,7 +147,19 @@ export default function AuthPage() {
       setSubmitting(false);
       return;
     }
-    if (recovery && user) {
+    if (mode === "reset" && recoveryStep === "otp") {
+      if (!/^\d{6}$/.test(otp)) {
+        setError(language === "ar" ? "أدخل رمزًا من 6 أرقام." : "Enter the 6-digit code.");
+        setSubmitting(false);
+        return;
+      }
+      const result = await verifyPasswordRecoveryOtp(normalizedEmail, otp);
+      setError(result.error?.message ?? "");
+      if (!result.error) {
+        setRecoveryStep("password");
+        setMessage(language === "ar" ? "تم التحقق. أنشئ كلمة مرور جديدة." : "Verified. Create a new password.");
+      }
+    } else if ((recovery && user) || (mode === "reset" && recoveryStep === "password" && user)) {
       const result = await updatePassword(password);
       setError(result.error?.message ?? "");
       if (!result.error) {
@@ -146,9 +172,11 @@ export default function AuthPage() {
       if (!result.error) {
         setMessage(
           language === "ar"
-            ? "تم إرسال رابط استعادة كلمة المرور إلى بريدك."
-            : "A password reset link was sent to your email.",
+            ? "تم إرسال رمز من 6 أرقام إلى بريدك."
+            : "A 6-digit verification code was sent to your email.",
         );
+        setRecoveryStep("otp");
+        setResendCooldown(60);
       }
     } else if (mode === "signup") {
       const result = await signUpWithPassword(
@@ -239,29 +267,26 @@ export default function AuthPage() {
           </p>
         )}
         <form className="auth-form" onSubmit={submit}>
-          {recovery && user ? (
+          {mode === "reset" && recoveryStep === "otp" ? (
             <label>
-              {language === "ar" ? "كلمة المرور الجديدة" : "New password"}
-              <span className="password-field">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                />
-                <button type="button" onClick={() => setShowPassword((value) => !value)}>
-                  {showPassword
-                    ? language === "ar"
-                      ? "إخفاء"
-                      : "Hide"
-                    : language === "ar"
-                      ? "إظهار"
-                      : "Show"}
-                </button>
-              </span>
+              {language === "ar" ? "رمز التحقق" : "Verification code"}
+              <input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
+              <small>{language === "ar" ? "ينتهي الرمز خلال المدة المحددة في إعدادات Supabase." : "The code expires according to your Supabase Auth email settings."}</small>
             </label>
+          ) : (recovery && user) || (mode === "reset" && recoveryStep === "password" && user) ? (
+            <>
+              <label>
+                {language === "ar" ? "كلمة المرور الجديدة" : "New password"}
+                <span className="password-field">
+                  <input type={showPassword ? "text" : "password"} minLength={8} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+                  <button type="button" onClick={() => setShowPassword((value) => !value)}>{showPassword ? (language === "ar" ? "إخفاء" : "Hide") : (language === "ar" ? "إظهار" : "Show")}</button>
+                </span>
+              </label>
+              <label>
+                {language === "ar" ? "تأكيد كلمة المرور" : "Confirm password"}
+                <input type={showConfirmPassword ? "text" : "password"} minLength={8} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+              </label>
+            </>
           ) : mode === "reset" ? (
             <label>
               {language === "ar" ? "البريد الإلكتروني" : "Email"}
@@ -371,6 +396,11 @@ export default function AuthPage() {
           <button className="button button--green" type="submit" disabled={submitting}>
             {submitting ? (language === "ar" ? "جارٍ التنفيذ…" : "Please wait…") : title}
           </button>
+          {mode === "reset" && recoveryStep === "otp" && (
+            <button type="button" className="button button--outline" disabled={resendCooldown > 0 || submitting} onClick={async () => { setSubmitting(true); const result = await requestPasswordReset(email.trim().toLowerCase()); setError(result.error?.message ?? ""); if (!result.error) { setMessage(language === "ar" ? "تم إرسال رمز جديد." : "A new code was sent."); setResendCooldown(60); } setSubmitting(false); }}>
+              {resendCooldown > 0 ? `${language === "ar" ? "إعادة الإرسال بعد" : "Resend in"} ${resendCooldown}s` : (language === "ar" ? "إعادة إرسال الرمز" : "Resend code")}
+            </button>
+          )}
         </form>
         <div className="auth-links">
           {mode !== "login" && (
