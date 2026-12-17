@@ -9,6 +9,7 @@ const ar = {
   landingPreviewNav: "معاينة",
   landingFaqNav: "الأسئلة الشائعة",
   assistantNav: "المساعد الذكي",
+  ranksNav: "مراتب النور",
   supportNav: "ادعم المطوّر",
   landingOpenApp: "افتح نور",
   landingHeroEyebrow: "مساحة من السكينة في يومك",

@@ -9,6 +9,7 @@ import {
   Pause,
   Play,
   Sparkles,
+  Trophy,
   SkipBack,
   SkipForward,
   UserRound,
@@ -29,6 +30,7 @@ const navigation = [
   { to: "/learn", key: "navLearn", icon: GraduationCap },
   { to: "/prayer", key: "navExplore", icon: Compass },
   { to: "/assistant", key: "assistantNav", icon: Sparkles },
+  { to: "/ranks", key: "ranksNav", icon: Trophy },
   { to: "/profile", key: "navProfile", icon: UserRound },
 ];
 

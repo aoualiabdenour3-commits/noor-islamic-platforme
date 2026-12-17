@@ -11,6 +11,7 @@ const en = {
   landingPreviewNav: "Preview",
   landingFaqNav: "FAQs",
   assistantNav: "AI Assistant",
+  ranksNav: "Noor Ranks",
   supportNav: "Support Developer",
   landingOpenApp: "Open Noor",
   landingHeroEyebrow: "A little stillness in your day",

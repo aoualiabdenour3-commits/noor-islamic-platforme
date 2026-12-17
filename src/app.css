@@ -5413,6 +5413,27 @@ input[type="range"] {
   margin-top: 1rem;
 }
 
+.ranks-login-note,.rank-hero,.rank-progress-card,.rank-list { border:1px solid var(--line); border-radius:1.25rem; background:var(--surface); padding:1.25rem; margin-top:1rem; }
+.ranks-login-note { display:flex; align-items:center; gap:.8rem; color:var(--muted); }
+.ranks-login-note .button { margin-inline-start:auto; }
+.rank-hero { display:flex; align-items:center; gap:1rem; background:linear-gradient(135deg,color-mix(in srgb,var(--emerald) 92%,black),var(--surface)); color:var(--cream); }
+.rank-emblem { width:5rem; height:5rem; display:grid; place-items:center; border-radius:1.4rem; color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 60%,transparent); background:color-mix(in srgb,var(--gold) 12%,transparent); }
+.rank-hero h2 { margin:.3rem 0; }
+.rank-hero p { margin:0; color:color-mix(in srgb,var(--cream) 72%,transparent); }
+.rank-xp { margin-inline-start:auto; color:var(--gold); white-space:nowrap; }
+.rank-progress-card .section-card-heading > span { color:var(--gold); font-weight:700; }
+.rank-progress-track { height:.65rem; border-radius:999px; background:color-mix(in srgb,var(--emerald) 14%,transparent); overflow:hidden; margin:1rem 0 .6rem; }
+.rank-progress-track span { display:block; height:100%; border-radius:inherit; background:var(--gold); transition:width .35s ease; }
+.rank-progress-card small { color:var(--muted); }
+.rank-row { display:flex; align-items:center; gap:.8rem; padding:.85rem .4rem; border-top:1px solid var(--line); }
+.rank-row.active { background:color-mix(in srgb,var(--gold) 10%,transparent); border-radius:.8rem; padding-inline:.7rem; }
+.rank-row-icon { width:2.3rem; height:2.3rem; display:grid; place-items:center; border-radius:.7rem; color:var(--muted); background:color-mix(in srgb,var(--emerald) 10%,transparent); }
+.rank-row-icon.unlocked { color:var(--gold); }
+.rank-row span:nth-child(2) { display:grid; gap:.2rem; min-width:0; }
+.rank-row small { color:var(--muted); }
+.rank-row > svg { margin-inline-start:auto; color:var(--gold); }
+@media (max-width:720px){.ranks-login-note,.rank-hero{align-items:flex-start; flex-wrap:wrap}.ranks-login-note .button{margin-inline-start:0}.rank-xp{margin-inline-start:0;width:100%}}
+
 .profile-journey-panel {
   border: 1px solid var(--line);
   border-radius: 1.25rem;
