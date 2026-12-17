@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Check, ChevronRight, Moon, Pencil, Sun } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronRight, Moon, Pencil, Sun, Target, Trophy } from "lucide-react";
 import { prayers } from "../data/content";
 import { getTodayPrayerMarks, useApp } from "../contexts/AppContext";
 import { fetchReciters } from "../services/quran";
@@ -19,6 +19,7 @@ import {
   type AvatarConfiguration,
 } from "../services/backend/profile";
 import { fetchOnboardingPreferences, saveOnboardingPreferences } from "../services/backend";
+import { countWirdProgress, getWirdStreak, readWird, type WirdState } from "../services/wird";
 import {
   parseOnboardingPreferences,
   readOnboardingPreferences,
@@ -61,6 +62,7 @@ export default function ProfilePage() {
   const [avatarSaving, setAvatarSaving] = useState(false);
   const [avatarMessage, setAvatarMessage] = useState("");
   const [avatarSaveFailed, setAvatarSaveFailed] = useState(false);
+  const [wird, setWird] = useState<WirdState>(() => readWird());
   const avatarDialogRef = useRef<HTMLDialogElement>(null);
   const progressChapter = chapters.find((chapter) => chapter.id === progress.surahId);
   const todayPrayers = getTodayPrayerMarks(prayerMarks);
@@ -68,6 +70,18 @@ export default function ProfilePage() {
     () => reciters.filter((item) => favorites.includes(item.id)),
     [favorites, reciters],
   );
+  const wirdProgress = countWirdProgress(wird);
+  const wirdStreak = getWirdStreak(wird);
+
+  useEffect(() => {
+    const refreshWird = () => setWird(readWird());
+    window.addEventListener("storage", refreshWird);
+    window.addEventListener("noor:wird-updated", refreshWird);
+    return () => {
+      window.removeEventListener("storage", refreshWird);
+      window.removeEventListener("noor:wird-updated", refreshWird);
+    };
+  }, []);
 
   const clearMyData = () => {
     try {
@@ -437,6 +451,38 @@ export default function ProfilePage() {
           </div>
         </section>
       </div>
+      <section className="profile-journey-panels" aria-label={t("profileJourney") }>
+        <article className="profile-journey-panel">
+          <div className="section-card-heading">
+            <div>
+              <span className="eyebrow">{t("profileGoalEyebrow")}</span>
+              <h2>{t("profileDailyGoal")}</h2>
+            </div>
+            <Target size={22} aria-hidden="true" />
+          </div>
+          <p className="profile-goal-value">
+            {wirdProgress}/{wird.goal} {wird.unit === "pages" ? t("profilePages") : t("profileVerses")}
+          </p>
+          <div className="profile-goal-track" role="progressbar" aria-valuemin={0} aria-valuemax={wird.goal} aria-valuenow={Math.min(wirdProgress, wird.goal)}>
+            <span style={{ width: `${Math.min(100, Math.round((wirdProgress / Math.max(1, wird.goal)) * 100))}%` }} />
+          </div>
+          <small>{t("profileStreak").replace("{count}", String(wirdStreak))}</small>
+        </article>
+        <article className="profile-journey-panel">
+          <div className="section-card-heading">
+            <div>
+              <span className="eyebrow">{t("profileAchievementsEyebrow")}</span>
+              <h2>{t("profileAchievements")}</h2>
+            </div>
+            <Trophy size={22} aria-hidden="true" />
+          </div>
+          <div className="profile-achievement-list">
+            <span className={wirdProgress > 0 ? "is-earned" : ""}>{wirdProgress > 0 ? "✓" : "○"} {t("profileAchievementDaily")}</span>
+            <span className={wirdStreak >= 7 ? "is-earned" : ""}>{wirdStreak >= 7 ? "✓" : "○"} {t("profileAchievementSteady")}</span>
+            <span className={bookmarks.length > 0 ? "is-earned" : ""}>{bookmarks.length > 0 ? "✓" : "○"} {t("profileAchievementBookmark")}</span>
+          </div>
+        </article>
+      </section>
       <section className="bookmarks-section">
         <div className="section-card-heading">
           <div>

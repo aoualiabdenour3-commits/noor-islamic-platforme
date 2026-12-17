@@ -5405,6 +5405,33 @@ input[type="range"] {
   gap: 20px;
   background: var(--card);
 }
+
+.profile-journey-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.profile-journey-panel {
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  padding: 1.25rem;
+}
+
+.profile-journey-panel .section-card-heading > svg { color: var(--gold); }
+.profile-goal-value { font-size: 1.35rem; font-weight: 700; margin: 1rem 0 .65rem; }
+.profile-goal-track { height: .55rem; border-radius: 999px; background: color-mix(in srgb, var(--emerald) 14%, transparent); overflow: hidden; }
+.profile-goal-track span { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width .3s ease; }
+.profile-journey-panel > small { display: block; margin-top: .65rem; color: var(--muted); }
+.profile-achievement-list { display: grid; gap: .7rem; margin-top: 1rem; color: var(--muted); }
+.profile-achievement-list span { display: flex; gap: .55rem; align-items: center; }
+.profile-achievement-list .is-earned { color: var(--emerald); font-weight: 700; }
+
+@media (max-width: 720px) {
+  .profile-journey-panels { grid-template-columns: 1fr; }
+}
 .profile-clear-data h2 {
   margin: 0 0 6px;
   color: var(--ink);
