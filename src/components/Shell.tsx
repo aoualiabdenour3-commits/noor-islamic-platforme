@@ -23,6 +23,8 @@ import ThemeSwitch from "./ThemeSwitch";
 import LanguageToggle from "./LanguageToggle";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n";
+import { useAuth } from "../contexts/AuthContext";
+import { requireSupabase } from "../lib/supabase";
 
 const navigation = [
   { to: "/dashboard", key: "navHome", icon: Home, end: true },
@@ -45,7 +47,20 @@ export function Brand() {
 
 export function Header() {
   const { darkMode, setDarkMode } = useApp();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const [adminRole, setAdminRole] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setAdminRole(null);
+      return () => { active = false; };
+    }
+    void requireSupabase().from("app_admin_roles").select("role").eq("user_id", user.id).maybeSingle()
+      .then(({ data, error }) => { if (active) setAdminRole(!error && typeof data?.role === "string" ? data.role : null); });
+    return () => { active = false; };
+  }, [user]);
+  const canAdmin = adminRole === "super_admin" || adminRole === "content_editor" || adminRole === "moderator";
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -62,6 +77,7 @@ export function Header() {
               {t(key as TranslationKey)}
             </NavLink>
           ))}
+          {canAdmin && <NavLink className={({ isActive }) => `nav-link admin-nav-link ${isActive ? "active" : ""}`} to="/admin">{language === "ar" ? "الإدارة" : "Admin"}</NavLink>}
         </nav>
         <LanguageToggle />
         <ThemeSwitch
