@@ -25,6 +25,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n";
 import { useAuth } from "../contexts/AuthContext";
 import { requireSupabase } from "../lib/supabase";
+import { startUsageSession, touchUsageSession, endUsageSession } from "../services/backend/usage";
 
 const navigation = [
   { to: "/dashboard", key: "navHome", icon: Home, end: true },
@@ -440,6 +441,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const { track, playerError, playerLoading } = useApp();
+  const { user } = useAuth();
+  useEffect(() => { if (!user) return; let id: string | null = null; let timer: number | undefined; void startUsageSession().then((value) => { id=value; if (id) timer=window.setInterval(()=>void touchUsageSession(id!), 60000); }); return () => { if (timer) window.clearInterval(timer); if (id) void endUsageSession(id); }; }, [user]);
   return (
     <div className="app-shell" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       <Header />
