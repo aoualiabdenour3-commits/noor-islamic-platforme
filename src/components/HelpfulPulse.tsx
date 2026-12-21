@@ -1,31 +1,27 @@
-import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { readStorage, writeStorage } from "../services/storage";
 
-type Vote = "helpful" | "not-helpful" | null;
+const faces = ["😣", "😕", "😐", "🙂", "😍"];
 
 export default function HelpfulPulse({ language }: { language: "ar" | "en" }) {
-  const [vote, setVote] = useState<Vote>(() => readStorage<Vote>("noor.profile-feedback", null));
-  const choose = (next: Exclude<Vote, null>) => {
-    setVote(next);
-    writeStorage("noor.profile-feedback", next);
-  };
-  return (
-    <section className="helpful-pulse" aria-labelledby="helpful-pulse-title">
-      <div>
-        <span className="eyebrow">{language === "ar" ? "رأيك يهمنا" : "YOUR FEEDBACK"}</span>
-        <h2 id="helpful-pulse-title">{language === "ar" ? "هل كانت صفحة ملفك مفيدة؟" : "Was your profile helpful?"}</h2>
-        <p>{language === "ar" ? "اختر إجابة واحدة لتحسين تجربة نور." : "Choose one response to help us improve Noor."}</p>
+  const [rating, setRating] = useState<number | null>(() => readStorage<number | null>("noor.profile-rating", null));
+  const [note, setNote] = useState("");
+  const [sent, setSent] = useState(false);
+  const labels = language === "ar" ? ["سيئة", "ضعيفة", "مقبولة", "جيدة", "ممتازة"] : ["Awful", "Meh", "Okay", "Good", "Love it"];
+  const submit = () => { if (rating === null) return; writeStorage("noor.profile-rating", rating); setSent(true); };
+  return <section className="helpful-rating" aria-labelledby="helpful-rating-title">
+    <div className="helpful-rating-face" aria-hidden="true">{faces[rating ?? 2]}</div>
+    <h2 id="helpful-rating-title">{sent ? (language === "ar" ? "شكرًا، وصلت ملاحظتك" : "Thanks, that helps") : (language === "ar" ? "ما مدى فائدة صفحة ملفك؟" : "Was your profile helpful?")}</h2>
+    <p>{sent ? (language === "ar" ? "نقرأ كل ملاحظة لتحسين نور." : "We read every note to improve Noor.") : labels[rating ?? 2]}</p>
+    {!sent && <>
+      <div className="helpful-rating-scale" role="radiogroup" aria-label={language === "ar" ? "تقييم الصفحة" : "Rate this page"}>
+        {faces.map((face, index) => <button key={face} type="button" role="radio" aria-checked={rating === index} className={rating === index ? "selected" : ""} onClick={() => setRating(index)}>{face}<span>{labels[index]}</span></button>)}
       </div>
-      <div className="helpful-pulse-actions" role="group" aria-label={language === "ar" ? "تقييم الصفحة" : "Rate this page"}>
-        <button type="button" className={`helpful-pulse-button${vote === "helpful" ? " selected" : ""}`} aria-pressed={vote === "helpful"} onClick={() => choose("helpful")}>
-          <ThumbsUp size={18} /> {language === "ar" ? "نعم، مفيدة" : "Yes, helpful"}
-        </button>
-        <button type="button" className={`helpful-pulse-button${vote === "not-helpful" ? " selected" : ""}`} aria-pressed={vote === "not-helpful"} onClick={() => choose("not-helpful")}>
-          <ThumbsDown size={18} /> {language === "ar" ? "تحتاج تحسيناً" : "Needs improvement"}
-        </button>
-      </div>
-      {vote && <p className="helpful-pulse-thanks" role="status">{language === "ar" ? "شكرًا لملاحظتك." : "Thanks for your feedback."}</p>}
-    </section>
-  );
+      {rating !== null && <>
+        <textarea value={note} onChange={(event) => setNote(event.target.value.slice(0, 300))} placeholder={language === "ar" ? "ملاحظة اختيارية" : "Optional note"} aria-label={language === "ar" ? "ملاحظة اختيارية" : "Optional note"} />
+        <button type="button" className="button button--green helpful-rating-submit" onClick={submit}><Check size={16} />{language === "ar" ? "إرسال الملاحظة" : "Send feedback"}</button>
+      </>}
+    </>}
+  </section>;
 }
