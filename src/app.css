@@ -5498,6 +5498,11 @@ select {
 .helpful-rating-scale button.selected { border-color:var(--gold); background:color-mix(in srgb,var(--gold) 15%,var(--card)); transform:translateY(-2px); }
 .helpful-rating textarea { width:min(100%,420px); min-height:64px; resize:vertical; border:1px solid var(--line); border-radius:.7rem; padding:.65rem; color:var(--ink); background:var(--cream); }
 .helpful-rating-submit { margin-top:.7rem; }
+.feedback-admin-list { display:grid; gap:.75rem; }
+.feedback-admin-card { border:1px solid var(--line); border-radius:1rem; padding:1rem; background:var(--card); }
+.feedback-admin-card strong { color:var(--gold); letter-spacing:.12em; }
+.feedback-admin-card time { display:block; margin-top:.35rem; color:var(--muted); font-size:.75rem; }
+.feedback-admin-card p { margin:.75rem 0 0; color:var(--ink); overflow-wrap:anywhere; }
 
 .profile-journey-panels {
   display: grid;

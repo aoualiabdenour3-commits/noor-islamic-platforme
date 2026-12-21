@@ -38,7 +38,7 @@ function AdminNavigation({ role }: { role: AdminRole }) {
         ]
       : []),
     ...(role === "super_admin"
-      ? [{ path: "/admin/users", label: language === "ar" ? "المستخدمون" : "Users" }]
+      ? [{ path: "/admin/users", label: language === "ar" ? "المستخدمون" : "Users" }, { path: "/admin/feedback", label: language === "ar" ? "الملاحظات" : "Feedback" }]
       : []),
     { path: "/admin/logs", label: language === "ar" ? "سجل النشاط" : "Activity log" },
   ];
