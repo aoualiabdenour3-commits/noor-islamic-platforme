@@ -10,6 +10,7 @@ import { useAuth } from "../contexts/AuthContext";
 import ActivityHeatmap from "./ActivityHeatmap";
 import NoorAvatarPicker from "../components/NoorAvatarPicker";
 import NoorIdentityAvatar from "../components/NoorIdentityAvatar";
+import HelpfulPulse from "../components/HelpfulPulse";
 import { readStorage, writeStorage } from "../services/storage";
 import {
   DEFAULT_AVATAR_CONFIGURATION,
@@ -579,6 +580,7 @@ export default function ProfilePage() {
           </div>
         )}
       </section>
+      <HelpfulPulse language={language} />
       <p className="quiet-note">{t("profileQuietNote")}</p>
     </div>
   );
