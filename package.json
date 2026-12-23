@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "node scripts/generate-seo-static.mjs && tsc -b && vite build && node scripts/prerender-landing.mjs",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b --pretty",
     "test": "vitest run src/services",
@@ -15,6 +17,8 @@
     "lighthouse": "lhci autorun"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^0.468.0",
     "motion": "^15.0.2",
@@ -24,6 +28,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "^9.2.1",
     "@eslint/js": "^9.39.5",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",

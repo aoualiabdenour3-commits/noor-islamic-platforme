@@ -30,6 +30,7 @@ import IslamicAssistantPage from "./pages/IslamicAssistantPage";
 import SupportPage from "./pages/SupportPage";
 import AdminFeedbackPage from "./pages/AdminFeedbackPage";
 import AdminUsagePage from "./pages/AdminUsagePage";
+import DownloadAppPage from "./pages/DownloadAppPage";
 import RanksPage from "./pages/RanksPage";
 
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
@@ -52,6 +53,7 @@ function RoutedApp() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/support" element={<SupportPage />} />
+        <Route path="/download" element={<DownloadAppPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/auth/callback" element={<AuthPage />} />
         <Route path="/auth/:mode" element={<AuthPage />} />

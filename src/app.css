@@ -5503,6 +5503,8 @@ select {
 .feedback-admin-card strong { color:var(--gold); letter-spacing:.12em; }
 .feedback-admin-card time { display:block; margin-top:.35rem; color:var(--muted); font-size:.75rem; }
 .feedback-admin-card p { margin:.75rem 0 0; color:var(--ink); overflow-wrap:anywhere; }
+.download-app-card > img { border-radius:1.2rem; margin-bottom:1rem; }
+.download-app-card .support-page-action { margin:1rem 0; }
 
 .profile-journey-panels {
   display: grid;

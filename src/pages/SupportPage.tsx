@@ -30,6 +30,9 @@ export default function SupportPage() {
         <Link className="support-page-back" to="/">
           {t("privacyBack")}
         </Link>
+        <Link className="support-page-back" to="/download">
+          {language === "ar" ? "نزّل تطبيق أندرويد" : "Download Android app"}
+        </Link>
       </section>
     </main>
   );

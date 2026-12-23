@@ -56,6 +56,11 @@ const routeMeta: Record<string, RouteMeta> = {
     description: "ساهم في دعم تطوير نور واستمراره.",
     indexable: true,
   },
+  "/download": {
+    title: "نزّل تطبيق نور — نور",
+    description: "نزّل تطبيق Noor لأجهزة Android من الموقع الرسمي.",
+    indexable: true,
+  },
   "/auth": {
     title: "تسجيل الدخول — نور",
     description: "تسجيل الدخول أو إنشاء حساب في نور.",
@@ -118,6 +123,11 @@ const englishRouteMeta: Record<string, RouteMeta> = {
   "/support": {
     title: "Support the developer — Noor",
     description: "Help support the continued development of Noor.",
+    indexable: true,
+  },
+  "/download": {
+    title: "Download Noor for Android",
+    description: "Download the Noor Android app from the official website.",
     indexable: true,
   },
   "/auth": {
